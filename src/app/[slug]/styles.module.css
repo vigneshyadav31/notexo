@@ -117,7 +117,7 @@ input:checked + .slider:before {
   border: 1px solid var(--border);
   border-top: none;
   border-radius: 0 0 var(--radius) var(--radius);  
-  height: 400px;      
+  height: 70vh;      
   overflow-y: auto;   
 }
 

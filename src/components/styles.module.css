@@ -8,6 +8,7 @@
   --radius: 10px;
 }
 
+
 .container {
   display: flex;
   flex-direction: column;
@@ -30,6 +31,23 @@
   align-items: center;
   border-bottom: 1px solid var(--border);
   padding-bottom: 12px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.copyButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-left: 8px;
+  color: var(--muted);
+  transition: color 0.2s ease;
 }
 
 .logo {

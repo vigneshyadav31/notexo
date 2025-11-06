@@ -1,66 +1,34 @@
-import { connectDB } from "@/lib/mongodb";
-import Note from "@/models/note";
+// src/app/api/note/protect/route.js
+import { NextResponse } from "next/server";
+import { protectNote, getNoteBySlug } from "@/lib/notes";
 
-export const POST = async (request) => {
+/**
+ * POST /api/note/protect
+ * body: { slug, password, isReadOnly }
+ */
+export async function POST(request) {
   try {
-    const { slug, password } = await request.json();
-    await connectDB();
+    const body = await request.json();
+    const { slug, password, isReadOnly } = body || {};
 
-    if (!slug) {
-      return new Response(
-        JSON.stringify({ error: "Slug is required" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
+    if (!slug || typeof slug !== "string") {
+      return new NextResponse(JSON.stringify({ success: false, message: "Invalid slug" }), { status: 400, headers: { "Content-Type": "application/json" } });
     }
 
-    const note = await Note.findOne({ slug });
-    if (!note) {
-      return new Response(
-        JSON.stringify({ error: "Note not found" }),
-        { status: 404, headers: { "Content-Type": "application/json" } }
-      );
+    if (!password || typeof password !== "string") {
+      return new NextResponse(JSON.stringify({ success: false, message: "Password required" }), { status: 400, headers: { "Content-Type": "application/json" } });
     }
 
-    if (!note.password || note.password.trim() === "") {
-      if (!password) {
-        return new Response(
-          JSON.stringify({ error: "Password is required" }),
-          { status: 400, headers: { "Content-Type": "application/json" } }
-        );
-      }
+    // optional: validate note exists
+    await getNoteBySlug(slug, true);
+    const note = await protectNote({ slug, password, isReadOnly: !!isReadOnly });
 
-      note.password = password;
-      note.isProtected = true;
-      await note.save();
-
-      return new Response(
-        JSON.stringify({ message: "Password set successfully", isProtected: true }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    const isValid = await note.isPasswordValid(password);
-    if (!isValid) {
-      return new Response(
-        JSON.stringify({ error: "Invalid password" }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    note.password = "";
-    note.isProtected = false;
-    note.isReadOnly = false;
-    await note.save();
-
-    return new Response(
-      JSON.stringify({ message: "Password removed successfully", isProtected: false }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
-    );
+    return new NextResponse(JSON.stringify({ success: true, message: "Protected", data: { slug: note.slug } }), {
+      status: 201,
+      headers: { "Content-Type": "application/json" },
+    });
   } catch (err) {
-    console.error("Error in /api/note/protect:", err);
-    return new Response(
-      JSON.stringify({ error: "Internal server error" }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    console.error("Protect note error:", err);
+    return new NextResponse(JSON.stringify({ success: false, message: "Server error" }), { status: 500, headers: { "Content-Type": "application/json" } });
   }
-};
+}

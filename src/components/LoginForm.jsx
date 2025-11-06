@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import styles from "../app/login/[slug]/login.module.css"; // reuse your login CSS
+import styles from "../app/login/[slug]/login.module.css"; 
 
 export default function LoginForm({ slug }) {
   console.log("LoginForm rendered for slug:", slug);

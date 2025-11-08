@@ -1,0 +1,5 @@
+# robots.txt for https://notexo.in
+
+User-agent: *
+Allow: /
+

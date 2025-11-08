@@ -1,6 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "react-hot-toast"; 
+import { Toaster } from "react-hot-toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,6 +15,9 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "NoteXO - Minimalist Online Note Taking App",
   description: "A simple and elegant online note-taking application.",
+  icons: {
+    icon: "/fav.png", 
+  },
 };
 
 export default function RootLayout({ children }) {

@@ -30,6 +30,12 @@ body {
   margin-bottom: 80px;
 }
 
+.tag {
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .title {
   font-size: clamp(3rem, 6vw, 5rem);
   font-weight: 800;

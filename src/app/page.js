@@ -8,7 +8,8 @@ export default function HomePage() {
     <main className={styles.container}>
       {/* Hero Section */}
       <section className={styles.hero}>
-        <h1 className={styles.title}>NoteXO</h1>
+        <h1 className={styles.tag}>Online Notepad – Free, Private, and No Login</h1>
+        <h2 className={styles.title}>NoteXO</h2>
         <p className={styles.subtitle}>
           Minimal. Fast. Private. Just open a page and start writing — everything saves automatically.
         </p>
@@ -39,7 +40,7 @@ export default function HomePage() {
           <p>No hidden paywalls or premium tiers. NoteXO is 100% free</p>
         </div>
         <div className={styles.feature}>
-          <h3>🌍</h3>
+          <h3>🌍 Sync</h3>
           <p>Your notes sync across devices, so you can write from anywhere.</p>
         </div>
       </section>

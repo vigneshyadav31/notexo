@@ -1,4 +1,4 @@
-import { connectAdminDB } from "@lib/mongodb.js";
+import { connectAdminDB } from "../lib/mongodb.js";
 import mongoose from "mongoose";
 
 const SupportRequestSchema = new mongoose.Schema(

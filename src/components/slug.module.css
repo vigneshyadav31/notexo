@@ -1,0 +1,48 @@
+.slugForm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.inputGroup {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px; 
+}
+
+.slugInput {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid #555;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.slugInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(80, 202, 89, 0.4);
+}
+
+.cta {
+  padding: 12px 20px;
+  font-weight: 600;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--accent);
+  color: #000;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.cta:hover {
+  background: #3da748;
+  transform: translateY(-1px);
+}
+
+

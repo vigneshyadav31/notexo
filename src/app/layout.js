@@ -1,6 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "NoteXO – Free Online Notepad (No Login, No Signup, Private & Sharable)",
+  title: "NoteXO – Online Notepad",
   description:
     "NoteXO is a free, simple, and private online notepad with no login or signup required. Create, edit, and share notes instantly in your browser. Your notes stay secure and never leave your device.",
   keywords: [
@@ -69,7 +71,9 @@ export default function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <Header/>
         {children}
+        <Footer/>
         <Toaster
           position="bottom-center"
           toastOptions={{

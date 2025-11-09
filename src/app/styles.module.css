@@ -6,6 +6,12 @@
   --accent: #50ca59;
   --radius: 10px;
   --max-width: 900px;
+   --icon-instant: #ff9500;       
+  --icon-private: #34d399;       
+  --icon-readonly: #0ea5e9;      
+  --icon-simple: #ff9500;        
+  --icon-free: #34d399;          
+  --icon-sync: #0ea5e9;     
 }
 
 body {
@@ -47,14 +53,13 @@ body {
   color: var(--muted);
   font-size: 1.2rem;
   line-height: 1.6;
- 
   max-width: 600px;
 }
 
 .tagline {
   color: var(--muted);
   font-size: 1rem;
-   margin: 0 auto 40px;
+  margin: 0 auto 40px;
 }
 
 .cta {
@@ -97,10 +102,25 @@ body {
 }
 
 .feature h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* space between icon and text */
   margin-bottom: 8px;
   font-size: 1.2rem;
   color: var(--accent);
 }
+
+.feature h3 svg {
+  font-size: 1.4rem;
+}
+
+/* Specific icon colors */
+.feature:nth-child(1) h3 svg { color: var(--icon-instant); }
+.feature:nth-child(2) h3 svg { color: var(--icon-private); }
+.feature:nth-child(3) h3 svg { color: var(--icon-readonly); }
+.feature:nth-child(4) h3 svg { color: var(--icon-simple); }
+.feature:nth-child(5) h3 svg { color: var(--icon-free); }
+.feature:nth-child(6) h3 svg { color: var(--icon-sync); }
 
 .feature p {
   color: var(--muted);

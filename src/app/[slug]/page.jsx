@@ -3,11 +3,17 @@ import React from "react";
 import NoteClient from "@/components/NoteClient";
 import { getNoteBySlug } from "@/lib/notes";
 import { redirect } from "next/navigation";
+import InvalidSlug from "@/components/InvalidSlug";
 
 export default async function Page(routerContext) {
   const { slug } = await routerContext.params;
   if (!slug) {
     return <div>Missing slug</div>;
+  }
+
+  const validSlugRegex = /^[a-zA-Z0-9]+$/;
+  if (!validSlugRegex.test(slug)) {
+    return <InvalidSlug />;
   }
 
   const note = await getNoteBySlug(slug, true);

@@ -1,0 +1,40 @@
+
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 80vh;
+  padding: 2rem;
+  text-align: center;
+  color: var(--text);
+  background-color: var(--background);
+}
+
+.errorTitle {
+  font-size: 3rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: var(--foreground);
+}
+
+.errorMessage {
+  font-size: 1.25rem;
+  margin-bottom: 2rem;
+  color: var(--muted);
+  max-width: 400px;
+}
+
+.cta {
+  padding: 0.75rem 1.5rem;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.cta:hover {
+  background-color: var(--primary-hover);
+}

@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+:root {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --text: #e6e6e6;
+  --muted: #a0a0a0;
+  --accent: #50ca59;
+  --radius: 10px;
+  --max-width: 900px;
+   --icon-instant: #ff9500;       
+  --icon-private: #34d399;       
+  --icon-readonly: #0ea5e9;      
+  --icon-simple: #ff9500;        
+  --icon-free: #34d399;          
+  --icon-sync: #0ea5e9;     
+}
+
 body {
     background-color: #0f0f0f
 }

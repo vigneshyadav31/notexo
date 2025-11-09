@@ -1,5 +1,3 @@
-
-import { connectAdminDB } from "@/lib/mongodb.js";
 import mongoose from "mongoose";
 
 const FeedbackSchema = new mongoose.Schema(
@@ -11,14 +9,6 @@ const FeedbackSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-let FeedbackModel;
+const Feedback = mongoose.models.Feedback || mongoose.model("Feedback", FeedbackSchema);
 
-export const getAdminFeedbackModel = async () => {
-  const adminDb = await connectAdminDB();
-
-
-  if (FeedbackModel) return FeedbackModel;
-  
-  FeedbackModel = adminDb.model("Feedback", FeedbackSchema);
-  return FeedbackModel;
-};
+export default Feedback;

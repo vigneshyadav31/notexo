@@ -26,12 +26,11 @@ if (!MONGODB_URI_ADMIN) throw new Error("Please add your Admin Mongo URI to .env
 let adminDb; 
 
 export const connectAdminDB = async () => {
+  
   if (adminDb) return adminDb; 
   try {
-    adminDb = await mongoose.createConnection(MONGODB_URI_ADMIN, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    adminDb = await mongoose.createConnection(MONGODB_URI_ADMIN);
+
     console.log("MongoDB Admin connected");
     return adminDb;
   } catch (error) {

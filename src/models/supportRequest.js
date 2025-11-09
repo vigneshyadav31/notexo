@@ -1,3 +1,4 @@
+import { connectAdminDB } from "@lib/mongodb";
 import mongoose from "mongoose";
 
 const SupportRequestSchema = new mongoose.Schema(
@@ -9,4 +10,14 @@ const SupportRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.models.SupportRequest || mongoose.model("SupportRequest", SupportRequestSchema);
+let SupportRequestModel;
+
+export const getAdminSupportRequestModel = async () => {
+  const adminDb = await connectAdminDB();
+
+  // Reuse model if already created
+  if (SupportRequestModel) return SupportRequestModel;
+
+  SupportRequestModel = adminDb.model("SupportRequest", SupportRequestSchema);
+  return SupportRequestModel;
+};

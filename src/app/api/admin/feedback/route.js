@@ -1,10 +1,9 @@
-import { connectAdminDB } from "@/lib/mongodb.js";
-import Feedback from "@/models/feedback.js";
+import { getAdminFeedbackModel } from "@/models/feedback.js";
 
 export async function POST(req) {
-  await connectAdminDB();
-
   try {
+    const Feedback = await getAdminFeedbackModel();
+
     const body = await req.json();
     const { title, description, email } = body;
 
@@ -16,9 +15,13 @@ export async function POST(req) {
     }
 
     const feedback = await Feedback.create({ title, description, email });
-    return new Response(JSON.stringify({ success: true, data: feedback }), { status: 201 });
+
+    return new Response(
+      JSON.stringify({ success: true, data: feedback }),
+      { status: 201 }
+    );
   } catch (err) {
-    console.error(err);
+    console.error("Admin Feedback error:", err);
     return new Response(JSON.stringify({ error: "Server error" }), { status: 500 });
   }
 }

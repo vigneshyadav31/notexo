@@ -23,14 +23,17 @@ export default function SlugInput() {
 
   return (
     <form onSubmit={handleSubmit} className={styles.slugForm}>
-      <div className={styles.inputGroup}>
-        <input
-          type="text"
-          placeholder="Enter slug"
-          value={slug}
-          onChange={(e) => setSlug(e.target.value)}
-          className={styles.slugInput}
-        />
+      <div className={styles.mainRow}>
+        <div className={styles.slugRow}>
+          <span className={styles.prefix}>notexo.in/</span>
+          <input
+            type="text"
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            className={styles.slugInput}
+            placeholder="your name"
+          />
+        </div>
         <button type="submit" className={styles.cta}>
           Open Note
         </button>

@@ -37,7 +37,7 @@ export default function Footer() {
                 lineHeight: 1.6,
               }}
             >
-              Privacy-first online notepad. Your notes, your control.
+              Custom slug privacy-first online notepad. Your notes, your control.
             </p>
           </div>
 

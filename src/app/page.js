@@ -11,7 +11,7 @@ export default function HomePage() {
         <h1 className={styles.tag}>Online Notepad – Free, Private, and No Login</h1>
         <h2 className={styles.title}>NoteXO</h2>
         <p className={styles.subtitle}>
-          Minimal. Fast. Private. Just open a page and start writing — everything saves automatically.
+          Just type notexo.in/slug and start writing — everything saves automatically.
         </p>
         <p className={styles.tagline}>
           Built for minimalists, coders, and creators who just want to write
@@ -35,7 +35,7 @@ export default function HomePage() {
         </div>
         <div className={styles.feature}>
           <h3><FaSpa className={styles.icon} /> Simple</h3>
-          <p>No signups. Just a clean space to think, write and share.</p>
+          <p>No signups. Just a custom slug to write and share.</p>
         </div>
         <div className={styles.feature}>
           <h3><FaLightbulb className={styles.icon} /> Free</h3>

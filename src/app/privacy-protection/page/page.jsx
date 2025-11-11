@@ -6,9 +6,26 @@ export const metadata = {
   title: "Privacy & Protection — Notexo",
   description:
     "Learn how Notexo protects your notes with strict privacy, encryption, and access control. Your data and passwords are never stored in plain text.",
-  robots: "index, follow",
+  robots: {
+    index: true,
+    follow: true,
+  },
   alternates: {
-    canonical: "https://notexo.in/privacy-protection",
+    canonical: "https://notexo.in/privacy-protection/page",
+  },
+  openGraph: {
+    title: "Privacy & Protection — Notexo",
+    description:
+      "Learn how Notexo protects your notes with strict privacy, encryption, and access control. Your data and passwords are never stored in plain text.",
+    url: "https://notexo.in/privacy-protection/page",
+    siteName: "Notexo",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy & Protection — Notexo",
+    description:
+      "Learn how Notexo protects your notes with strict privacy, encryption, and access control. Your data and passwords are never stored in plain text.",
   },
 };
 

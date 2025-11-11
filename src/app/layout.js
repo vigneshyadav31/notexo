@@ -17,16 +17,17 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "NoteXO – Online Notepad",
   description:
-    "NoteXO is a free, simple, and private online notepad with no login or signup required. Create, edit, and share notes instantly in your browser. Your notes stay secure and never leave your device.",
+    "NoteXO lets you create instant notepads using custom URLs like notexo.in/yourname. Write, save, and access your notes anywhere — no login or signup needed. Protect your notepads with passwords or set them as read-only for complete privacy.",
   keywords: [
+    "slug based notepad",
     "online notepad",
     "free notepad",
     "no login notepad",
     "no signup notepad",
     "private online notepad",
+    "custom URL notepad",
     "simple notepad",
     "sharable notepad",
-    "note taking app",
     "browser notes",
     "minimal notepad",
   ],
@@ -38,12 +39,12 @@ export const metadata = {
   openGraph: {
     title: "NoteXO – Free Online Notepad (No Login, No Signup, Private & Sharable)",
     description:
-      "Use NoteXO to write and share notes online instantly — no login, no signup, completely private. Lightweight, fast, and secure notepad in your browser.",
-    url: "https://notexo.com",
+      "Create secure, shareable notepads instantly using URLs like notexo.in/yourname. Your notes stay private, with optional password protection and read-only mode — no account required.",
+    url: "https://notexo.in",
     siteName: "NoteXO",
     images: [
       {
-        url: "https://notexo.com/NXO.png",
+        url: "/NXO.png",
         width: 1200,
         height: 630,
         alt: "NoteXO Online Notepad Preview",
@@ -56,8 +57,8 @@ export const metadata = {
     card: "summary_large_image",
     title: "NoteXO – Free Online Notepad (No Login or Signup Needed)",
     description:
-      "A simple, private, and sharable online notepad. Write notes instantly — no account required.",
-    images: ["https://notexo.com/NXO.png"],
+      "Create, edit, and share notes instantly using unique URLs like notexo.in/yourname. No signup, no login — just your private online notepad.",
+    images: ["/NXO.png"],
   },
   icons: {
     icon: "/fav.png",

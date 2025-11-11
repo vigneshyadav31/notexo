@@ -3,8 +3,31 @@ import styles from "./support.module.css";
 
 export const metadata = {
   title: "Support — Notexo",
-  description: "Submit a recovery request for password-protected notes.",
+  description:
+    "Need help with your Notexo notepad? Submit a recovery request for password-protected notes or get assistance with privacy and access issues.",
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: "https://notexo.in/support/page",
+  },
+  openGraph: {
+    title: "Support — Notexo",
+    description:
+      "Need help with your Notexo notepad? Submit a recovery request for password-protected notes or get assistance with privacy and access issues.",
+    url: "https://notexo.in/support/page",
+    siteName: "Notexo",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Support — Notexo",
+    description:
+      "Need help with your Notexo notepad? Submit a recovery request for password-protected notes or get assistance with privacy and access issues.",
+  },
 };
+
 
 const SupportPage = () => {
   return (

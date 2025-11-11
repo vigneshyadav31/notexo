@@ -2,13 +2,32 @@ import styles from "./page.module.css";
 
 
 export const metadata = {
-  title: "About Notexo — Privacy-First Notepad",
+  title: "About Notexo — Your Personal, Privacy-First Notepad",
   description:
-    "Learn about Notexo's mission to provide a simple, secure, and privacy-focused notepad for everyone.",
+    "Notexo lets you create instant, shareable notepads using simple URLs — like notexo.in/myname. Write, save, and access your notes from anywhere. Protect them with passwords or set them as read-only for complete control and privacy.",
+  robots: {
+    index: true,
+    follow: true,
+  },
   alternates: {
     canonical: "https://notexo.in/about/page",
   },
+  openGraph: {
+    title: "About Notexo — Your Personal, Privacy-First Notepad",
+    description:
+      "Create and share secure notepads instantly at unique URLs like notexo.in/myname. Access notes anywhere, protect them with passwords, or make them read-only — your notes, your rules.",
+    url: "https://notexo.in/about/page",
+    siteName: "Notexo",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Notexo — Your Personal, Privacy-First Notepad",
+    description:
+      "Create and share secure notepads instantly at unique URLs like notexo.in/myname. Access notes anywhere, protect them with passwords, or make them read-only — your notes, your rules.",
+  },
 };
+
 
 export default function AboutPage() {
   return (

@@ -16,7 +16,7 @@ export default async function Page(routerContext) {
     return <InvalidSlug />;
   }
 
-  const note = await getNoteBySlug(slug, true);
+  const note = await getNoteBySlug(slug.toLowerCase(), true);
 
   // If it's protected and NOT read-only => private. Redirect to login.
   if (note?.isProtected && !note?.isReadOnly) {

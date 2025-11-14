@@ -7,6 +7,8 @@ const NoteSchema = new mongoose.Schema(
       type: String,
       unique: true,
       required: true,
+      lowercase: true,
+      trim: true,
     },
     content: {
       type: String,

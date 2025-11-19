@@ -11,14 +11,23 @@ export const metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://notexo.in/privacy-protection/page",
+    canonical: "https://notexo.in/privacy-protection",
   },
   openGraph: {
     title: "Privacy & Protection — Notexo",
     description:
       "Learn how Notexo protects your notes with strict privacy, encryption, and access control. Your data and passwords are never stored in plain text.",
-    url: "https://notexo.in/privacy-protection/page",
-    siteName: "Notexo",
+    url: "https://notexo.in/privacy-protection",
+    siteName: "NoteXO",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "NoteXO Online Notepad Preview",
+      },
+    ],
+    locale: "en_US",
     type: "website",
   },
   twitter: {
@@ -117,7 +126,7 @@ const PrivacyProtection = () => {
         <h2 className={styles.h2}>Lost Password Recovery</h2>
         <p className={styles.paragraph}>
           If you lose your password, you can submit a recovery request through our{" "}
-          <Link href="/support/page" className={styles.link}>Support page</Link>. Recovery requires:
+          <Link href="/support" className={styles.link}>Support page</Link>. Recovery requires:
         </p>
         <ul className={styles.list}>
           <li>Detailed proof that you are the original note creator</li>
@@ -134,7 +143,7 @@ const PrivacyProtection = () => {
         <h2 className={styles.h2}>Questions?</h2>
         <p className={styles.paragraph}>
           If you have concerns about privacy or security, please visit our{" "}
-          <Link href="/support/page" className={styles.link}>Support page</Link> or send us <Link href="/feedback/page" className={styles.link}>Feedback</Link>.
+          <Link href="/support" className={styles.link}>Support page</Link> or send us <Link href="/feedback" className={styles.link}>Feedback</Link>.
         </p>
       </div>
     </div>

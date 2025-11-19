@@ -54,8 +54,8 @@ export default function Footer() {
               Quick Links
             </h4>
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <FooterLink href="/about/page">About</FooterLink>
-              <FooterLink href="/privacy-protection/page">Privacy &amp; Protection</FooterLink>
+              <FooterLink href="/about">About</FooterLink>
+              <FooterLink href="/privacy-protection">Privacy &amp; Protection</FooterLink>
             </div>
           </div>
 
@@ -71,8 +71,8 @@ export default function Footer() {
               Help
             </h4>
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <FooterLink href="/support/page">Support</FooterLink>
-              <FooterLink href="/feedback/page">Feedback</FooterLink>
+              <FooterLink href="/support">Support</FooterLink>
+              <FooterLink href="/feedback">Feedback</FooterLink>
             </div>
           </div>
         </div>

@@ -1,5 +1,4 @@
-# robots.txt for https://notexo.in
-
 User-agent: *
 Allow: /
 
+Sitemap: https://notexo.in/sitemap.xml

@@ -10,14 +10,23 @@ export const metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://notexo.in/about/page",
+    canonical: "https://notexo.in/about",
   },
   openGraph: {
     title: "About Notexo — Your Personal, Privacy-First Notepad",
     description:
       "Create and share secure notepads instantly at unique URLs like notexo.in/myname. Access notes anywhere, protect them with passwords, or make them read-only — your notes, your rules.",
-    url: "https://notexo.in/about/page",
-    siteName: "Notexo",
+    url: "https://notexo.in/about",
+    siteName: "NoteXO",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "NoteXO Online Notepad Preview",
+      },
+    ],
+    locale: "en_US",
     type: "website",
   },
   twitter: {

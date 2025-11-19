@@ -5,13 +5,22 @@ export const metadata = {
   title: "Feedback — Notexo",
   description: "Share your thoughts, suggestions, or report issues with Notexo.",
   alternates: {
-    canonical: "https://notexo.in/feedback/page",
+    canonical: "https://notexo.in/feedback",
   },
   openGraph: {
     title: "Feedback — Notexo",
     description: "Share your thoughts, suggestions, or report issues with Notexo.",
-    url: "https://notexo.in/feedback/page",
-    siteName: "Notexo",
+    url: "https://notexo.in/feedback",
+    siteName: "NoteXO",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "NoteXO Online Notepad Preview",
+      },
+    ],
+    locale: "en_US",
     type: "website",
   },
   twitter: {

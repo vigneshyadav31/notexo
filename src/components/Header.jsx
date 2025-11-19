@@ -45,10 +45,10 @@ export default function Header() {
         </label>
 
         <nav className="nav-links">
-          <Link href="/about/page">About</Link>
-          <Link href="/privacy-protection/page">Privacy</Link>
-          <Link href="/support/page">Support</Link>
-          <Link href="/feedback/page">Feedback</Link>
+          <Link href="/about">About</Link>
+          <Link href="/privacy-protection">Privacy</Link>
+          <Link href="/support">Support</Link>
+          <Link href="/feedback">Feedback</Link>
         </nav>
       </div>
     </header>

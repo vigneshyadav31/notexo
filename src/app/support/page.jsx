@@ -10,14 +10,23 @@ export const metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://notexo.in/support/page",
+    canonical: "https://notexo.in/support",
   },
   openGraph: {
     title: "Support — Notexo",
     description:
       "Need help with your Notexo notepad? Submit a recovery request for password-protected notes or get assistance with privacy and access issues.",
-    url: "https://notexo.in/support/page",
-    siteName: "Notexo",
+    url: "https://notexo.in/support",
+    siteName: "NoteXO",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "NoteXO Online Notepad Preview",
+      },
+    ],
+    locale: "en_US",
     type: "website",
   },
   twitter: {

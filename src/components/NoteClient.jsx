@@ -32,6 +32,7 @@ export default function NoteClient({ initialData }) {
   const [isReadOnly, setIsReadOnly] = useState(!!initialData.isReadOnly);
   const [saving, setSaving] = useState(false);
   const [wordCount, setWordCount] = useState(0);
+  const [visits, setVisits] = useState(initialData.visits || 0);
 
   const [showProtectModal, setShowProtectModal] = useState(false);
   const [showReadOnlyModal, setShowReadOnlyModal] = useState(false);
@@ -180,9 +181,8 @@ export default function NoteClient({ initialData }) {
 
       <div className={styles.footer}>
         <div>
-          <span style={{ marginLeft: 12, color: "#6b7280" }}>
-            Words: <strong>{wordCount}</strong> |
-          </span>
+          <span style={{ marginLeft: 0, color: "#6b7280" }}>Page Visits: <strong>{visits}</strong> |</span>
+          <span style={{ color: "#6b7280" }}> Words: <strong>{wordCount}</strong> |</span>
           {saving ? (
             <span style={{ color: "#f59e0b" }}> Saving...</span>
           ) : (

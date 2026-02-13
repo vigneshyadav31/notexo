@@ -20,7 +20,7 @@ export async function POST(request) {
     }
 
     // optional: validate note exists
-    await getNoteBySlug(slug, true);
+    // await getNoteBySlug(slug, true);
     const note = await protectNote({ slug, password, isReadOnly: !!isReadOnly });
 
     return new NextResponse(JSON.stringify({ success: true, message: "Protected", data: { slug: note.slug } }), {

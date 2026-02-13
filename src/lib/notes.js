@@ -19,7 +19,7 @@ export async function getNoteBySlug(slug, createIfMissing = true) {
       isProtected: false,
       isReadOnly: false,
     });
-    await note.save();
+    // await note.save();
   }
   if (note.isProtected && !note.isReadOnly) {
     return {
@@ -29,6 +29,8 @@ export async function getNoteBySlug(slug, createIfMissing = true) {
       content: "",
     };
   }
+  note.visits += 1;
+  await note.save();
   return note;
 }
 

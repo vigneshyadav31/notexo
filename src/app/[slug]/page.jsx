@@ -30,6 +30,7 @@ export default async function Page(routerContext) {
     isProtected: !!note.isProtected,
     isReadOnly: !!note.isReadOnly,
     updatedAt: note.updatedAt,
+    visits: note.visits || 0,
   };
 
 

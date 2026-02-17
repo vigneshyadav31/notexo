@@ -3,7 +3,7 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Script from "next/script";
+// import Script from "next/script";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -103,10 +103,10 @@ export default function RootLayout({ children }) {
             style: { fontSize: "14px" },
           }}
         />
-        <Script
+        {/* <Script
           src="https://pl28708359.effectivegatecpm.com/c0/2e/10/c02e107011f2e21e8fbfe60f0f2caa9c.js"
           strategy="afterInteractive"
-        />
+        /> */}
       </body>
     </html>
   );

@@ -13,6 +13,9 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const googleSiteVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata = {
   metadataBase: new URL("https://notexo.in"),
 
@@ -91,9 +94,9 @@ export const metadata = {
     shortcut: "/favicon.ico",
   },
 
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
-  },
+  ...(googleSiteVerification
+    ? { verification: { google: googleSiteVerification } }
+    : {}),
 };
 
 const jsonLd = {

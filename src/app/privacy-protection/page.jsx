@@ -1,153 +1,66 @@
-import styles from "./page.module.css";
-import Link from "next/link";
+import { Shield, Lock, Users, Eye, Timer, Key } from "lucide-react";
 
-// Metadata for SEO
 export const metadata = {
-  title: "Privacy & Protection — Notexo",
-  description:
-    "Learn how Notexo protects your notes with strict privacy, encryption, and access control. Your data and passwords are never stored in plain text.",
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: "https://notexo.in/privacy-protection",
-  },
+  title: "How Notexo Protects Your Notes — Security Guide",
+  description: "A detailed guide on how Notexo secures your notes with bcrypt password hashing, namespace isolation, share link controls, and granular access permissions.",
+  alternates: { canonical: "https://notexo.in/privacy-protection" },
+  robots: { index: true, follow: true },
   openGraph: {
-    title: "Privacy & Protection — Notexo",
-    description:
-      "Learn how Notexo protects your notes with strict privacy, encryption, and access control. Your data and passwords are never stored in plain text.",
+    title: "How Notexo Protects Your Notes — Security Guide",
+    description: "Learn how Notexo secures your notes with encryption, access controls, and privacy-first design.",
     url: "https://notexo.in/privacy-protection",
-    siteName: "NoteXO",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "NoteXO Online Notepad Preview",
-      },
-    ],
+    siteName: "Notexo",
+    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Privacy & Protection — Notexo",
-    description:
-      "Learn how Notexo protects your notes with strict privacy, encryption, and access control. Your data and passwords are never stored in plain text.",
+    title: "How Notexo Protects Your Notes — Security Guide",
+    description: "Learn how Notexo secures your notes.",
+    images: ["/og-image.png"],
   },
 };
 
-const PrivacyProtection = () => {
+export default function PrivacyProtectionPage() {
   return (
-    <div className={styles.container}>
-      <div className={styles.hero}>
-        <h1 className={styles.title}>Privacy & Protection</h1>
-        <p className={styles.subtitle}>
-          At Notexo, privacy is not an afterthought—it's our foundation. Here's exactly how we protect your notes and what you need to know.
-        </p>
+    <div className="max-w-3xl mx-auto px-5 lg:px-8 py-12 md:py-16">
+      <h1 className="text-3xl md:text-4xl font-extrabold text-text-primary mb-4">How Notexo Protects Your Notes</h1>
+      <p className="text-lg text-text-secondary leading-relaxed mb-12">A comprehensive guide to the security measures built into Notexo to keep your notes safe, private, and under your control.</p>
+
+      <div className="grid gap-6 sm:grid-cols-2 mb-12">
+        <Card icon={Lock} title="Bcrypt Password Hashing" text="Note passwords are hashed with bcrypt (salt factor 10) before storage. Even database administrators cannot read your passwords. Each note password is independently hashed." />
+        <Card icon={Key} title="Namespace Isolation" text="Private notes live in the @username namespace, completely isolated from public notes. Only the owner and explicitly shared users can access private content." />
+        <Card icon={Users} title="Granular Access Control" text="Share notes with specific users at view or edit permission levels. Set expiry dates on shared access. Revoke access instantly from your dashboard." />
+        <Card icon={Eye} title="Share Link Controls" text="Create anonymous share links with view-only or edit permissions. Each link has a unique token. Links can be revoked instantly, and expired links are automatically hard-deleted." />
+        <Card icon={Timer} title="TTL Auto-Deletion" text="Notes with expiry dates are permanently deleted by MongoDB's TTL index. No soft-delete, no recovery — the data is irrecoverably removed from the database." />
+        <Card icon={Shield} title="Rate Limiting" text="All sensitive endpoints (login, registration, support, feedback) are rate-limited per IP or email to prevent brute-force attacks and spam." />
       </div>
 
-      <div className={styles.section}>
-        <h2 className={styles.h2}>Access Control Model</h2>
-        <p className={styles.paragraph}>
-          Notexo supports four protection modes for your notes:
-        </p>
+      <section className="mb-10">
+        <h2 className="text-2xl font-bold text-text-primary mb-4">Session Security</h2>
+        <p className="text-sm text-text-secondary leading-relaxed">Notexo uses NextAuth.js with secure HTTP-only cookies for session management. Sessions are server-validated on every request. Google OAuth tokens are never stored client-side. CSRF protection is built into the authentication framework.</p>
+      </section>
 
-        <div style={{ overflowX: "auto", marginBottom: "32px" }}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th className={styles.th}>Protected</th>
-                <th className={styles.th}>Read-Only</th>
-                <th className={styles.th}>Who Can View</th>
-                <th className={styles.th}>Who Can Edit</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className={styles.td}>No</td>
-                <td className={styles.td}>No</td>
-                <td className={styles.td}>Anyone with link</td>
-                <td className={styles.td}>Anyone with link</td>
-              </tr>
-              <tr className={styles.trAlt}>
-                <td className={styles.td}>No</td>
-                <td className={styles.td}>Yes</td>
-                <td className={styles.td}>Anyone with link</td>
-                <td className={styles.td}>No one (locked)</td>
-              </tr>
-              <tr>
-                <td className={styles.td}>Yes</td>
-                <td className={styles.td}>Yes</td>
-                <td className={styles.td}>Anyone with link</td>
-                <td className={styles.td}>Password holders only</td>
-              </tr>
-              <tr className={styles.trAlt}>
-                <td className={styles.td}>Yes</td>
-                <td className={styles.td}>No</td>
-                <td className={styles.td}>Password holders only</td>
-                <td className={styles.td}>Password holders only</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <section className="mb-10">
+        <h2 className="text-2xl font-bold text-text-primary mb-4">Data at Rest</h2>
+        <p className="text-sm text-text-secondary leading-relaxed">All data is stored in MongoDB Atlas with encryption at rest enabled by default. Database connections use TLS encryption. Connection strings and API keys are stored in environment variables, never committed to source control.</p>
+      </section>
 
-        <h2 className={styles.h2}>Password Security</h2>
-        <ul className={styles.list}>
-          <li>Passwords are hashed using bcrypt with strong salts (never stored in plain text)</li>
-          <li>We cannot see or recover your password</li>
-          <li>Password is the sole proof of ownership—no email, no account recovery</li>
-          <li>If you lose your password, the note is permanently inaccessible</li>
-        </ul>
-
-        <div className={styles.warningBox}>
-          <h3 className={styles.warningHeading}>⚠️ Critical Warning</h3>
-          <p style={{ color: "#e6e6e6", fontSize: "0.875rem" }}>
-            <strong>If you forget your password, the note is not recoverable.</strong> Recovery requires submitting a Support request with proof of ownership, but success is not guaranteed. Use a password manager for important notes.
-          </p>
-        </div>
-
-        <h2 className={styles.h2}>Data Collection</h2>
-        <p className={styles.paragraph}>We collect minimal data:</p>
-        <ul className={styles.list}>
-          <li><strong>Note content:</strong> Stored encrypted in our database</li>
-          <li><strong>Timestamps:</strong> Created and updated times for each note</li>
-          <li><strong>Support requests:</strong> When you submit a recovery request, we store your description and optional email</li>
-          <li><strong>No tracking cookies:</strong> We don't use analytics or advertising trackers</li>
-          <li><strong>No user accounts:</strong> We don't store personal information, emails, or profiles</li>
-        </ul>
-
-        <h2 className={styles.h2}>Encryption</h2>
-        <p className={styles.paragraph}>
-          All data is encrypted in transit (HTTPS/TLS) and at rest. Note content is stored securely in our database with appropriate access controls. Only password holders can unlock protected notes.
-        </p>
-
-        <h2 className={styles.h2}>Lost Password Recovery</h2>
-        <p className={styles.paragraph}>
-          If you lose your password, you can submit a recovery request through our{" "}
-          <Link href="/support" className={styles.link}>Support page</Link>. Recovery requires:
-        </p>
-        <ul className={styles.list}>
-          <li>Detailed proof that you are the original note creator</li>
-          <li>Manual verification by our team</li>
-          <li>Processing time of 1-7 business days</li>
-          <li><strong>No guarantee of success</strong>—privacy is our priority</li>
-        </ul>
-
-        <h2 className={styles.h2}>Note Unlocking</h2>
-        <p className={styles.paragraph}>
-          When you unlock a protected note, The note will be publicly accessible until you lock it again.
-        </p>
-
-        <h2 className={styles.h2}>Questions?</h2>
-        <p className={styles.paragraph}>
-          If you have concerns about privacy or security, please visit our{" "}
-          <Link href="/support" className={styles.link}>Support page</Link> or send us <Link href="/feedback" className={styles.link}>Feedback</Link>.
-        </p>
-      </div>
+      <section>
+        <h2 className="text-2xl font-bold text-text-primary mb-4">Reporting Vulnerabilities</h2>
+        <p className="text-sm text-text-secondary leading-relaxed">If you discover a security vulnerability in Notexo, please report it responsibly via the <a href="/support" className="font-medium text-accent hover:text-accent-hover">Support page</a>. We take all reports seriously and will respond promptly.</p>
+      </section>
     </div>
   );
-};
+}
 
-export default PrivacyProtection;
+function Card({ icon: Icon, title, text }) {
+  return (
+    <div className="p-5 bg-surface rounded-xl border border-border-default">
+      <div className="w-9 h-9 rounded-lg bg-accent-light flex items-center justify-center mb-3"><Icon className="w-4.5 h-4.5 text-accent" /></div>
+      <h3 className="text-sm font-semibold text-text-primary mb-1">{title}</h3>
+      <p className="text-sm text-text-secondary leading-relaxed">{text}</p>
+    </div>
+  );
+}

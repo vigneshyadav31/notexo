@@ -2,13 +2,37 @@ import mongoose from "mongoose";
 
 const FeedbackSchema = new mongoose.Schema(
   {
-    title: { type: String, required: true },
-    description: { type: String, required: true },
-    email: { type: String },
+    type: {
+      type: String,
+      enum: ["bug", "feature", "general"],
+      required: true,
+    },
+    message: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      default: null,
+      lowercase: true,
+      trim: true,
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    page: {
+      type: String,
+      default: null,
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-const Feedback = mongoose.models.Feedback || mongoose.model("Feedback", FeedbackSchema);
+FeedbackSchema.index({ createdAt: -1 });
 
-export default Feedback;
+export default mongoose.models.Feedback ||
+  mongoose.model("Feedback", FeedbackSchema);

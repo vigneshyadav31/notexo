@@ -1,84 +1,54 @@
 // src/lib/rateLimiter.js
 
 /**
- * Simple in-memory rate limiter for unlock attempts.
- * Keyed by `${ip}:${slug}`.
- *
- * Config:
- * - maxAttempts: attempts allowed before lock
- * - windowMs: rolling window in ms for counting attempts
- * - lockTimeMs: how long to block after hitting maxAttempts
- *
- * NOTE: This is process-local. Use Redis for multiple instances.
+ * Sliding window rate limiter.
+ * Note: in-memory — limits are per serverless function instance.
+ * For distributed rate limiting across instances, replace the store
+ * with a Redis/Upstash client.
  */
 
-const limiterStore = new Map();
+const store = new Map();
 
-const DEFAULTS = {
-  maxAttempts: 5,
-  windowMs: 10 * 60 * 1000, // 10 minutes
-  lockTimeMs: 15 * 60 * 1000, // 15 minutes lock after threshold
-};
+/**
+ * Check and increment rate limit for a given key.
+ * @param {string} key - Unique identifier (IP, userId, email, etc.)
+ * @param {number} limit - Max requests allowed in the window
+ * @param {number} windowMs - Window duration in milliseconds
+ * @returns {{ allowed: boolean, remaining: number, resetAt: number }}
+ */
+export function rateLimit(key, limit, windowMs) {
+  const now = Date.now();
+  const windowStart = now - windowMs;
 
-function _now() {
-  return Date.now();
-}
-
-function _getKey(ip, slug) {
-  return `${ip || "unknown"}:${slug || "global"}`;
-}
-
-export function checkAndRecordAttempt(ip, slug, opts = {}) {
-  const { maxAttempts, windowMs, lockTimeMs } = { ...DEFAULTS, ...(opts || {}) };
-  const key = _getKey(ip, slug);
-  const record = limiterStore.get(key) || {
-    attempts: [],
-    lockedUntil: 0,
-  };
-
-  const now = _now();
-
-  // If currently locked
-  if (record.lockedUntil && record.lockedUntil > now) {
-    limiterStore.set(key, record);
-    return {
-      allowed: false,
-      reason: "LOCKED",
-      retryAfter: Math.ceil((record.lockedUntil - now) / 1000), // seconds
-    };
+  if (!store.has(key)) {
+    store.set(key, []);
   }
 
-  // purge old attempts
-  record.attempts = record.attempts.filter((ts) => ts > now - windowMs);
+  // Remove timestamps outside the current window
+  const timestamps = store.get(key).filter((t) => t > windowStart);
+  timestamps.push(now);
+  store.set(key, timestamps);
 
-  // add this attempt
-  record.attempts.push(now);
+  const count = timestamps.length;
+  const allowed = count <= limit;
+  const remaining = Math.max(0, limit - count);
+  const resetAt = timestamps[0] + windowMs;
 
-  // exceeded?
-  if (record.attempts.length > maxAttempts) {
-    record.lockedUntil = now + lockTimeMs;
-    limiterStore.set(key, record);
-    return {
-      allowed: false,
-      reason: "TOO_MANY_ATTEMPTS",
-      retryAfter: Math.ceil((record.lockedUntil - now) / 1000),
-    };
-  }
-
-  limiterStore.set(key, record);
-  return { allowed: true, remaining: maxAttempts - record.attempts.length };
+  return { allowed, remaining, resetAt };
 }
 
 /**
- * Administrative: reset attempts for a key
+ * Clean up expired entries to prevent memory leaks.
+ * Call this periodically or at the start of each request.
  */
-export function resetAttempts(ip, slug) {
-  const key = _getKey(ip, slug);
-  limiterStore.delete(key);
-}
-
-export function getStatus(ip, slug) {
-  const key = _getKey(ip, slug);
-  const record = limiterStore.get(key);
-  return record || null;
+export function cleanupRateLimitStore() {
+  const now = Date.now();
+  for (const [key, timestamps] of store.entries()) {
+    const valid = timestamps.filter((t) => t > now - 24 * 60 * 60 * 1000);
+    if (valid.length === 0) {
+      store.delete(key);
+    } else {
+      store.set(key, valid);
+    }
+  }
 }

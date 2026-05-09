@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /verify-otp/
+Disallow: /u/
 
-Sitemap: https://www.notexo.in/sitemap.xml
+Sitemap: https://notexo.in/sitemap.xml

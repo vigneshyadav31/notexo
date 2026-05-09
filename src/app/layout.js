@@ -1,72 +1,80 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-// import Script from "next/script";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import Providers from "@/components/Providers";
+import GitHubBanner from "@/components/ui/GitHubBanner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
 });
 
 export const metadata = {
-  title: "NoteXO – Online Notepad",
-  description:
-    "NoteXO lets you create instant notepads using custom URLs like notexo.in/yourname. Write, save, and access your notes anywhere — no login or signup needed. Protect your notepads with passwords or set them as read-only for complete privacy.",
-  keywords: [
-    "slug based notepad",
-    "online notepad",
-    "free notepad",
-    "no login notepad",
-    "no signup notepad",
-    "private online notepad",
-    "custom URL notepad",
-    "simple notepad",
-    "sharable notepad",
-    "browser notes",
-    "minimal notepad",
-  ],
-  authors: [{ name: "NoteXO" }],
   metadataBase: new URL("https://notexo.in"),
+
+  title: {
+    default: "Notexo — Free Online Notepad | No Login, Instant Notes",
+    template: "%s — Notexo",
+  },
+
+  description:
+    "Create instant notes using any URL like notexo.in/yourname. No login, no signup. Rich text editor, password protection, sharing, and collaboration — all free. The URL-first online notepad.",
+
+  keywords: [
+    "online notepad", "free notepad", "no login notepad", "no signup notepad",
+    "instant notepad", "url notepad", "shared notepad", "collaborative notepad",
+    "private online notepad", "password protected notepad", "rich text notepad",
+    "notexo", "browser notepad", "custom url notes", "online notes",
+    "free note taking", "simple notepad online", "pastebin alternative",
+    "notion alternative free", "online text editor", "sharable notes",
+    "auto save notepad", "read only notepad", "encrypted notepad",
+  ],
+
+  authors: [{ name: "Vignesh Yadav", url: "https://github.com/vigneshyadav31" }],
+  creator: "Vignesh Yadav",
+  publisher: "Notexo",
 
   alternates: {
     canonical: "https://notexo.in",
   },
 
-  manifest: "/manifest.webmanifest",
-
   openGraph: {
-    title:
-      "NoteXO – Free Online Notepad (No Login, No Signup, Private & Sharable)",
+    title: "Notexo — Free Online Notepad | No Login, Instant Notes",
     description:
-      "Create secure, shareable notepads instantly using URLs like notexo.in/yourname. Your notes stay private, with optional password protection and read-only mode — no account required.",
+      "Create secure, shareable notes instantly using URLs like notexo.in/yourname. Rich text editor, password protection, collaboration — no account required.",
     url: "https://notexo.in",
-    siteName: "NoteXO",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "NoteXO Online Notepad Preview",
-      },
-    ],
+    siteName: "Notexo",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Notexo — Free Online Notepad" }],
     locale: "en_US",
     type: "website",
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "NoteXO – Free Online Notepad (No Login or Signup Needed)",
+    title: "Notexo — Free Online Notepad | No Login Needed",
     description:
-      "Create, edit, and share notes instantly using unique URLs like notexo.in/yourname. No signup, no login — just your private online notepad.",
+      "Create, edit, and share notes instantly using unique URLs. No signup, no login — just your private online notepad.",
     images: ["/og-image.png"],
+    creator: "@vigneshyadav31",
   },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+
+  manifest: "/manifest.webmanifest",
 
   icons: {
     icon: [
@@ -75,38 +83,72 @@ export const metadata = {
       { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
       { url: "/favicon-64x64.png", sizes: "64x64", type: "image/png" },
       { url: "/favicon-128x128.png", sizes: "128x128", type: "image/png" },
-      { url: "/favicon-180x180.png", sizes: "180x180", type: "image/png" },
       { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
       { url: "/favicon-256x256.png", sizes: "256x256", type: "image/png" },
       { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [
-      { url: "/favicon-180x180.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/favicon-180x180.png", sizes: "180x180", type: "image/png" }],
     shortcut: "/favicon.ico",
+  },
+
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Notexo",
+  url: "https://notexo.in",
+  description: "Free online notepad. Every URL is a note. No login required.",
+  applicationCategory: "ProductivityApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: {
+    "@type": "Person",
+    name: "Vignesh Yadav",
+    url: "https://github.com/vigneshyadav31",
   },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <Header />
-        {children}
-        <Footer />
-        <Toaster
-          position="bottom-center"
-          toastOptions={{
-            duration: 3000,
-            style: { fontSize: "14px" },
-          }}
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* <Script
-          src="https://pl28708359.effectivegatecpm.com/c0/2e/10/c02e107011f2e21e8fbfe60f0f2caa9c.js"
-          strategy="afterInteractive"
-        /> */}
+      </head>
+      <body
+        className="min-h-screen flex flex-col bg-page text-text-primary font-sans antialiased"
+        suppressHydrationWarning
+      >
+        <Providers>
+          <Header />
+          <main className="flex-1 pt-14">{children}</main>
+          {/* <GitHubBanner /> */}
+          <Footer />
+          <Toaster
+            position="bottom-center"
+            toastOptions={{
+              duration: 3000,
+              className:
+                "!bg-surface !text-text-primary !border !border-border-default !shadow-md !rounded-lg !text-sm",
+            }}
+          />
+        </Providers>
+        {/* Portal root — all modals, tooltips, and dropdowns render here */}
+        <div id="modal-root" />
+        {process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID && (
+          <Script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

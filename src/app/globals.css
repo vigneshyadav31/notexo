@@ -1,100 +1,591 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
-:root {
-  --bg: #0f0f0f;
-  --surface: #1a1a1a;
-  --text: #e6e6e6;
-  --muted: #a0a0a0;
-  --accent: #50ca59;
-  --radius: 10px;
-  --max-width: 900px;
-   --icon-instant: #ff9500;       
-  --icon-private: #34d399;       
-  --icon-readonly: #0ea5e9;      
-  --icon-simple: #ff9500;        
-  --icon-free: #34d399;          
-  --icon-sync: #0ea5e9;     
+@theme {
+  /* ── Colors (extracted from tiptap.dev via DevTools) ── */
+  --color-page: #f8fafc;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f5f9;
+  --color-hover: #f1f5f9;
+  --color-muted-bg: #e2e8f0;
+
+  --color-text-primary: #0d0d0d;
+  --color-text-secondary: #4b5563;
+  --color-text-tertiary: #6b7280;
+  --color-text-inverted: #ffffff;
+
+  --color-border-default: #e2e8f0;
+  --color-border-strong: #0d0d0d;
+
+  --color-accent: #7c3aed;
+  --color-accent-hover: #6d28d9;
+  --color-accent-light: #ede9fe;
+
+  --color-primary-btn: #0d0d0d;
+  --color-primary-btn-hover: #1e293b;
+
+  --color-focus-ring: rgba(124, 58, 237, 0.25);
+
+  --color-error: #ef4444;
+  --color-error-light: #fef2f2;
+  --color-success: #22c55e;
+  --color-success-light: #f0fdf4;
+  --color-warning: #f59e0b;
+  --color-warning-light: #fffbeb;
+
+  /* ── Typography (Inter — matches tiptap.dev) ── */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --font-size-xs: 0.75rem;
+  --line-height-xs: 1rem;
+  --font-size-sm: 0.875rem;
+  --line-height-sm: 1.25rem;
+  --font-size-base: 1rem;
+  --line-height-base: 1.5rem;
+  --font-size-lg: 1.125rem;
+  --line-height-lg: 1.75rem;
+  --font-size-xl: 1.25rem;
+  --line-height-xl: 1.75rem;
+  --font-size-2xl: 1.5rem;
+  --line-height-2xl: 2rem;
+  --font-size-3xl: 1.875rem;
+  --line-height-3xl: 2.25rem;
+  --font-size-4xl: 2.25rem;
+  --line-height-4xl: 2.5rem;
+  --font-size-5xl: 3rem;
+  --line-height-5xl: 1.1;
+  --font-size-6xl: 3.75rem;
+  --line-height-6xl: 1.05;
+
+  /* ── Border Radius (tiptap.dev uses 8-16px range) ── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+
+  /* ── Shadows (matching tiptap.dev subtle approach) ── */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+
+  /* ── Transitions ── */
+  --transition-duration-fast: 150ms;
+  --transition-duration-normal: 200ms;
+  --transition-duration-slow: 300ms;
+
+  /* ── Layout max-widths ── */
+  --max-width-content: 720px;
+  --max-width-page: 1200px;
+  --max-width-wide: 1440px;
+}
+
+/* ── Global base styles ── */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-    background-color: #0f0f0f
+  background-color: var(--color-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
 }
 
-/* Header navigation */
-.nav-links {
-  display: flex;
-  gap: 2rem;
-  align-items: center;
+/* ── Focus ring (accessibility) ── */
+*:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-.nav-links a {
-  color: var(--muted);
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition: color 0.2s ease;
+.plain-text-input:focus,
+.plain-text-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
-.nav-links a:hover {
-  color: var(--text);
-}
-
-/* Hamburger (hidden on desktop) */
-.menu-btn {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  cursor: pointer;
-  gap: 5px;
-}
-
-.menu-btn span {
-  width: 22px;
-  height: 2px;
-  background: var(--text);
-  border-radius: 1px;
-  transition: all 0.3s ease;
-}
-
-/* Responsive Layout */
-@media (max-width: 768px) {
-  .nav-links {
-    position: absolute;
-    top: 30px;
-    left: 0;
-    width: 100%;
-    background: var(--surface);
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    padding: 20px 0;
-    transform: translateY(-100%);
-    transition: transform 0.3s ease;
-  }
-
-  /* Hide menu by default */
-  #menu-toggle:not(:checked) ~ .nav-links {
-    transform: translateY(-120%);
-  }
-
-  /* Show menu when checkbox is checked */
-  #menu-toggle:checked ~ .nav-links {
-    transform: translateY(30);
-  }
-
-  /* Hamburger visible on mobile */
-  .menu-btn {
-    display: flex;
-  }
-
-  /* Animate hamburger into X */
-  #menu-toggle:checked + .menu-btn span:nth-child(1) {
-    transform: rotate(45deg) translate(4px, 5px);
-  }
-  #menu-toggle:checked + .menu-btn span:nth-child(2) {
+/* ── Tooltip fade-in animation ── */
+@keyframes tooltip-fade {
+  from {
     opacity: 0;
+    transform: translate(-50%, 0) scale(0.96);
   }
-  #menu-toggle:checked + .menu-btn span:nth-child(3) {
-    transform: rotate(-45deg) translate(4px, -5px);
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
   }
 }
 
+@keyframes tooltip-fade-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+.animate-tooltip-fade {
+  animation: tooltip-fade 150ms ease-out forwards;
+}
+
+/* ── Bottom sheet modal overlay ── */
+.bottom-sheet-overlay {
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+}
+
+
+/*
+ * ══════════════════════════════════════════════════════
+ *  ProseMirror / Tiptap editor internals
+ *  NOTE: These elements are generated by Tiptap/ProseMirror
+ *  and cannot receive Tailwind className props. This is the
+ *  industry-standard approach for styling contenteditable.
+ * ══════════════════════════════════════════════════════
+ */
+.tiptap-editor .ProseMirror {
+  outline: none;
+  min-height: 400px;
+  padding: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--color-text-primary);
+}
+
+@media (min-width: 768px) {
+  .tiptap-editor .ProseMirror {
+    padding: 2rem;
+  }
+}
+
+.tiptap-editor .ProseMirror p {
+  margin-bottom: 0.75em;
+}
+
+.tiptap-editor .ProseMirror h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.tiptap-editor .ProseMirror h2 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 1.4em;
+  margin-bottom: 0.4em;
+}
+
+.tiptap-editor .ProseMirror h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 1.3em;
+  margin-bottom: 0.4em;
+}
+
+.tiptap-editor .ProseMirror h4 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.2em;
+  margin-bottom: 0.3em;
+}
+
+.tiptap-editor .ProseMirror h5 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.1em;
+  margin-bottom: 0.3em;
+}
+
+.tiptap-editor .ProseMirror h6 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-top: 1em;
+  margin-bottom: 0.3em;
+}
+
+.tiptap-editor .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-bottom: 0.75em;
+}
+
+.tiptap-editor .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-bottom: 0.75em;
+}
+
+.tiptap-editor .ProseMirror li {
+  margin-bottom: 0.25em;
+}
+
+.tiptap-editor .ProseMirror blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 1em;
+  margin-left: 0;
+  margin-bottom: 0.75em;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.tiptap-editor .ProseMirror code {
+  background-color: var(--color-subtle);
+  border: 1px solid var(--color-border-default);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.tiptap-editor .ProseMirror pre {
+  background-color: #0d0d0d;
+  color: #cdd6f4;
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75em;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.tiptap-editor .ProseMirror pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.tiptap-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  margin: 1em 0;
+}
+
+.tiptap-editor .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--color-border-default);
+  margin: 1.5em 0;
+}
+
+.tiptap-editor .ProseMirror .is-empty::before {
+  color: var(--color-text-tertiary);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ── Tables ── */
+.tiptap-editor .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 1em;
+}
+
+.tiptap-editor .ProseMirror th,
+.tiptap-editor .ProseMirror td {
+  border: 1px solid var(--color-border-default);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.tiptap-editor .ProseMirror th {
+  background-color: var(--color-subtle);
+  font-weight: 600;
+}
+
+/* ── Callout block (custom node) ── */
+.tiptap-editor .callout-block {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent-light);
+  border: 1px solid rgba(124, 58, 237, 0.15);
+  margin-bottom: 0.75em;
+}
+
+.tiptap-editor .callout-block .callout-emoji {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+
+.tiptap-editor .callout-block .callout-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * ══════════════════════════════════════════════════════
+ *  Slash command menu (Tiptap tippy.js popup)
+ *  These elements are created by Tiptap's suggestion API
+ *  and cannot receive React className props directly.
+ * ══════════════════════════════════════════════════════
+ */
+.slash-command-menu {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  max-height: 320px;
+  overflow-y: auto;
+  width: 280px;
+}
+
+.slash-command-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  transition: background var(--transition-duration-fast);
+}
+
+.slash-command-item:hover,
+.slash-command-item.is-selected {
+  background-color: var(--color-hover);
+}
+
+/* Position via CSS custom properties — set by JS ref, no inline styles */
+.slash-command-positioned {
+  top: var(--slash-top, 0);
+  left: var(--slash-left, 0);
+}
+
+.slash-command-item-icon {
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-subtle);
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+/*
+ * ══════════════════════════════════════════════════════
+ *  Bubble menu (Tiptap BubbleMenu plugin)
+ * ══════════════════════════════════════════════════════
+ */
+.bubble-menu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+}
+
+.bubble-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-duration-fast);
+}
+
+.bubble-menu button:hover {
+  background-color: var(--color-hover);
+  color: var(--color-text-primary);
+}
+
+.bubble-menu button.is-active {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+/* ── Scrollbar (subtle, tiptap.dev-style) ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-muted-bg);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* ── Mobile toolbar scroll ── */
+.toolbar-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.toolbar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Bottom sheet overlay ── */
+.bottom-sheet-overlay {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+}
+
+/* ── Panel slide animations ── */
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes slideRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/*
+ * ══════════════════════════════════════════════════════
+ *  Task List (Tiptap TaskList/TaskItem extension)
+ *  Generated by ProseMirror — cannot use Tailwind classes.
+ * ══════════════════════════════════════════════════════
+ */
+.tiptap-editor .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.25em;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li label {
+  display: flex;
+  align-items: center;
+  margin-top: 0.15em;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li label input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li div[data-node-view-content] {
+  flex: 1;
+  min-width: 0;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  color: var(--color-text-tertiary);
+}
+
+/*
+ * ══════════════════════════════════════════════════════
+ *  Link styles (Tiptap Link extension)
+ * ══════════════════════════════════════════════════════
+ */
+.tiptap-editor .ProseMirror a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tiptap-editor .ProseMirror a:hover {
+  color: var(--color-accent-hover);
+}
+
+/*
+ * ══════════════════════════════════════════════════════
+ *  Focus styles (Tiptap Focus extension)
+ * ══════════════════════════════════════════════════════
+ */
+.tiptap-editor .ProseMirror .has-focus {
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+/*
+ * ══════════════════════════════════════════════════════
+ *  PDF Page View — Google Docs-style A4 cards
+ *  These are layout containers that ProseMirror cannot
+ *  apply Tailwind classes to.
+ * ══════════════════════════════════════════════════════
+ */
+.page-view-container {
+  background-color: #e8e8e8;
+  border-radius: var(--radius-lg);
+  padding: 2rem 0;
+  min-height: 60vh;
+  display: flex;
+  justify-content: center;
+}
+
+.page-view-page {
+  background: var(--color-surface);
+  width: 794px;
+  min-height: 1123px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+}
+
+@media (max-width: 860px) {
+  .page-view-container {
+    padding: 1rem;
+  }
+
+  .page-view-page {
+    width: 100%;
+    min-height: auto;
+  }
+}
+
+/*
+ * Tooltip animation — keyframe for custom <Tooltip /> component.
+ * Cannot define @keyframes via Tailwind utility classes. Documented exception.
+ */
+@keyframes tooltip-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-tooltip-fade {
+  animation: tooltip-fade-in 150ms ease-out;
+}

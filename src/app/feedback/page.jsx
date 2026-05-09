@@ -1,50 +1,27 @@
-import FeedbackForm from "./FeedbackForm";
-import styles from "./feedback.module.css";
+import FeedbackPageContent from "@/components/ui/FeedbackPageContent";
 
 export const metadata = {
-  title: "Feedback — Notexo",
-  description: "Share your thoughts, suggestions, or report issues with Notexo.",
-  alternates: {
-    canonical: "https://notexo.in/feedback",
-  },
+  title: "Send Feedback",
+  description: "Help us make Notexo better. Report bugs, suggest features, or share your thoughts.",
+  alternates: { canonical: "https://notexo.in/feedback" },
+  robots: { index: true, follow: true },
   openGraph: {
-    title: "Feedback — Notexo",
-    description: "Share your thoughts, suggestions, or report issues with Notexo.",
+    title: "Send Feedback — Notexo",
+    description: "Help us make Notexo better. Report bugs, suggest features, or share your thoughts.",
     url: "https://notexo.in/feedback",
-    siteName: "NoteXO",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "NoteXO Online Notepad Preview",
-      },
-    ],
+    siteName: "Notexo",
+    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Feedback — Notexo",
-    description: "Share your thoughts, suggestions, or report issues with Notexo.",
+    title: "Send Feedback — Notexo",
+    description: "Help us make Notexo better.",
+    images: ["/og-image.png"],
   },
 };
 
-
-const FeedbackPage = () => {
-  return (
-    <div className={styles.container}>
-      <header className={styles.hero}>
-        <h1 className={styles.title}>Feedback</h1>
-        <p className={styles.subtitle}>
-          We'd love to hear your thoughts, suggestions, or any issues you've
-          encountered.
-        </p>
-      </header>
-
-      <FeedbackForm />
-    </div>
-  );
-};
-
-export default FeedbackPage;
+export default function FeedbackPage() {
+  return <FeedbackPageContent />;
+}

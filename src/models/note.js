@@ -1,49 +1,76 @@
 import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
 
 const NoteSchema = new mongoose.Schema(
   {
     slug: {
       type: String,
-      unique: true,
       required: true,
       lowercase: true,
       trim: true,
     },
+    namespace: {
+      type: String,
+      enum: ["public", "private"],
+      default: "public",
+      required: true,
+    },
+    ownerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    // Unified content field — single Tiptap JSON document
     content: {
+      type: Object,
+      default: null,
+    },
+    visibility: {
       type: String,
-      default: "",
-    },
-    visits: {
-      type: Number,
-      default: 0,
-    },
-    password: {
-      type: String,
-      default: "",
-    },
-    isProtected: {
-      type: Boolean,
-      default: false,
+      enum: ["public", "private"],
+      default: "public",
     },
     isReadOnly: {
       type: Boolean,
       default: false,
     },
+    passwordHash: {
+      type: String,
+      default: null,
+    },
+    expiresAt: {
+      type: Date,
+      default: null,
+    },
+    sharedWith: [
+      {
+        userId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        permission: {
+          type: String,
+          enum: ["view", "edit"],
+          default: "view",
+        },
+        expiresAt: {
+          type: Date,
+          default: null,
+        },
+      },
+    ],
   },
-  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
+  {
+    timestamps: true,
+  }
 );
 
+// Unique compound index for namespace isolation
+NoteSchema.index({ slug: 1, namespace: 1 }, { unique: true });
 
-NoteSchema.pre("save", async function (next) {
-  if (this.isModified("password") && this.password.trim() !== "") {
-    this.password = await bcrypt.hash(this.password, 10);
-  }
-  next();
-});
+// TTL index for auto-expiry (MongoDB checks every 60 seconds)
+NoteSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-NoteSchema.methods.isPasswordValid = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
-};
+// Owner lookup
+NoteSchema.index({ ownerId: 1 });
 
 export default mongoose.models.Note || mongoose.model("Note", NoteSchema);

@@ -1,109 +1,85 @@
-// src/lib/notes.js
 import { connectDB } from "@/lib/mongodb";
 import Note from "@/models/note";
 
 /**
- * getNoteBySlug
- * @param {string} slug
- * @param {boolean} createIfMissing
- * @returns Note document or null
+ * Get note by slug and namespace.
  */
-export async function getNoteBySlug(slug, createIfMissing = true) {
-  if (!slug) return null;
+export async function getNoteBySlugAndNamespace(slug, namespace = "public") {
   await connectDB();
-  let note = await Note.findOne({ slug });
-  if (!note && createIfMissing) {
-    note = new Note({
-      slug,
-      content: "",
-      isProtected: false,
-      isReadOnly: false,
-    });
-    // await note.save();
-  }
-  if (note.isProtected && !note.isReadOnly) {
-    return {
-      slug: note.slug,
-      isProtected: note.isProtected,
-      isReadOnly: note.isReadOnly,
-      content: "",
-    };
-  }
-  note.visits += 1;
-  await note.save();
+  return Note.findOne({ slug, namespace });
+}
+
+/**
+ * Get the unified content from a note.
+ * Only reads the unified `content` field — legacy fields removed.
+ */
+export function getUnifiedContent(note) {
+  if (!note) return null;
+  return note.content || null;
+}
+
+/**
+ * Create or update a public note (upsert on first save).
+ */
+export async function upsertPublicNote(slug, data = {}) {
+  await connectDB();
+  const note = await Note.findOneAndUpdate(
+    { slug, namespace: "public" },
+    {
+      $setOnInsert: { slug, namespace: "public" },
+      ...data,
+    },
+    { upsert: true, new: true, runValidators: true }
+  );
   return note;
 }
 
 /**
- * saveNoteContent - updates note content if allowed
+ * Save unified editor content for a note.
  */
-export async function saveNoteContent({ slug, content }) {
-  if (!slug) throw new Error("slug required");
+export async function saveContent(noteId, content) {
   await connectDB();
-  let note = await Note.findOne({ slug });
-  if (note?.isProtected && !note?.isReadOnly) {
-    const err = new Error("Note is protected");
-    err.code = "PROTECTED";
-    throw err;
-  }
-  if (note?.isReadOnly) {
-    const err = new Error("Note is read-only");
-    err.code = "READONLY";
-    throw err;
-  }
-
-  if (note) {
-    note.content = content;
-    await note.save();
-    return note;
-  } else {
-    note = new Note({ slug, content });
-    await note.save();
-    return note;
-  }
+  return Note.findByIdAndUpdate(
+    noteId,
+    { content },
+    { new: true }
+  );
 }
 
 /**
- * protectNote - sets password and flags
- * payload: { slug, password, isReadOnly }
+ * Create a private note for an authenticated user.
  */
-export async function protectNote({ slug, password, isReadOnly = false }) {
-  if (!slug) throw new Error("slug required");
-  if (!password || String(password).trim().length < 1) {
-    const err = new Error("Password required");
-    err.code = "PASSWORD_REQUIRED";
-    throw err;
-  }
+export async function createPrivateNote(slug, ownerId) {
   await connectDB();
-  let note = await Note.findOne({ slug });
-  if (!note) {
-    note = new Note({ slug });
-  }
-  note.password = password;
-  note.isProtected = true;
-  note.isReadOnly = !!isReadOnly;
-  await note.save();
-  return note;
+  const note = new Note({
+    slug,
+    namespace: "private",
+    ownerId,
+    visibility: "private",
+  });
+  return note.save();
 }
 
-
-export async function verifyPassword(slug, enteredPassword) {
-  if (!slug) return false;
+/**
+ * Get all notes owned by a user.
+ */
+export async function getUserNotes(userId) {
   await connectDB();
-  const note = await Note.findOne({ slug });
-  if (!note || !note.password) return false;
-  return note.isPasswordValid(enteredPassword);
+  return Note.find({ ownerId: userId }).sort({ updatedAt: -1 }).lean();
 }
 
-
-export async function removeProtection(slug) {
-  if (!slug) throw new Error("slug required");
+/**
+ * Update note settings (visibility, readOnly, password, expiry).
+ */
+export async function updateNoteSettings(noteId, settings) {
   await connectDB();
-  const note = await Note.findOne({ slug });
-  if (!note) throw new Error("Note not found");
-  note.isProtected = false;
-  note.password = "";
-  
-  await note.save();
-  return note;
+  return Note.findByIdAndUpdate(noteId, settings, { new: true });
+}
+
+/**
+ * Delete a note by ID.
+ */
+export async function deleteNote(noteId) {
+  await connectDB();
+  return Note.findByIdAndDelete(noteId);
 }

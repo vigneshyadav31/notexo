@@ -18,8 +18,6 @@
  *   5. Denied (403)
  */
 
-import { connectDB } from "./mongodb";
-import Note from "@/models/note";
 import ShareLink from "@/models/ShareLink";
 
 // ─── Public Note Guards ──────────────────────────────────────────────
@@ -119,105 +117,4 @@ export async function resolvePrivateNoteAccess(note, session, shareToken) {
 
   // Step 5: Denied
   return { allowed: false, permission: "none", reason: "You do not have access to this note", status: 403 };
-}
-
-// ─── Legacy Compat — resolveNoteAccess (used by page components) ────
-
-/**
- * resolveNoteAccess — used by server page components for initial page render.
- * This is a convenience wrapper; API routes should use the specific guards above.
- */
-export async function resolveNoteAccess({
-  slug,
-  namespace = "public",
-  userId = null,
-  token = null,
-}) {
-  await connectDB();
-
-  // 1. Fetch note
-  const note = await Note.findOne({ slug, namespace });
-  if (!note) {
-    return { error: "NOT_FOUND", status: 404 };
-  }
-
-  // 2. Check expiry
-  if (note.expiresAt && new Date(note.expiresAt) < new Date()) {
-    return { error: "EXPIRED", status: 410, note };
-  }
-
-  // 3. Token-based access (private notes via share links)
-  if (token) {
-    const shareLink = await ShareLink.findOne({ token });
-    if (
-      !shareLink ||
-      shareLink.isRevoked ||
-      (shareLink.expiresAt && new Date(shareLink.expiresAt) < new Date())
-    ) {
-      return { error: "LINK_INVALID", status: 410 };
-    }
-    if (shareLink.noteId.toString() !== note._id.toString()) {
-      return { error: "LINK_INVALID", status: 410 };
-    }
-    return {
-      note,
-      access: "share_link",
-      permission: shareLink.permission,
-    };
-  }
-
-  // 4. Public namespace — apply public note mode logic
-  if (namespace === "public") {
-    const viewCheck = canView(note);
-    if (!viewCheck.allowed) {
-      return { error: "PASSWORD_REQUIRED", status: 401, note: { slug: note.slug, namespace: note.namespace } };
-    }
-    return {
-      note,
-      access: "public",
-      permission: note.isReadOnly ? "view" : "edit",
-    };
-  }
-
-  // 5. Owner check
-  if (userId && note.ownerId && userId === note.ownerId.toString()) {
-    return {
-      note,
-      access: "owner",
-      permission: "edit",
-    };
-  }
-
-  // 6. Shared-with check (ACL)
-  if (userId && note.sharedWith && note.sharedWith.length > 0) {
-    const entry = note.sharedWith.find(
-      (s) => s.userId && s.userId.toString() === userId
-    );
-    if (entry) {
-      if (entry.expiresAt && new Date(entry.expiresAt) < new Date()) {
-        // Fire-and-forget cleanup
-        import("@/lib/services/accessService")
-          .then(({ revokeAccess }) => revokeAccess(note._id, userId))
-          .catch(console.error);
-        return { error: "DENIED", status: 403 };
-      }
-      return {
-        note,
-        access: "shared",
-        permission: entry.permission,
-      };
-    }
-  }
-
-  // 7. Check if note is made publicly visible (for private namespace)
-  if (namespace === "private" && note.visibility === "public") {
-    return {
-      note,
-      access: "public",
-      permission: note.isReadOnly ? "view" : "edit",
-    };
-  }
-
-  // Denied
-  return { error: "DENIED", status: 403 };
 }

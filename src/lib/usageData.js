@@ -21,6 +21,6 @@ export const VERCEL_USAGE = [
   { label: "Fast Data Transfer", used: "4.98 GB", limit: "100 GB", pct: 5 },
   { label: "ISR Reads", used: "47K", limit: "1M", pct: 5 },
   { label: "Edge Request CPU Duration", used: "1m 33s", limit: "1h", pct: 3 },
-  { label: "Image Optimization — Cache Reads", used: "394", limit: "300K", pct: 1 },
-  { label: "Image Optimization — Transformations", used: "4", limit: "5K", pct: 1 },
+  { label: "Image Optimization - Cache Reads", used: "394", limit: "300K", pct: 1 },
+  { label: "Image Optimization - Transformations", used: "4", limit: "5K", pct: 1 },
 ];

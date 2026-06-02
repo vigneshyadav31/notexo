@@ -4,6 +4,17 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "./mongodb";
 import User from "@/models/User";
 
+// Fail fast in production if the JWT signing secret is missing/weak — without a
+// strong secret, session tokens become forgeable.
+if (
+  process.env.NODE_ENV === "production" &&
+  (!process.env.NEXTAUTH_SECRET || process.env.NEXTAUTH_SECRET.length < 32)
+) {
+  throw new Error(
+    "NEXTAUTH_SECRET must be set to a strong value (>= 32 characters) in production."
+  );
+}
+
 export const authOptions = {
   providers: [
     CredentialsProvider({
@@ -103,13 +114,38 @@ export const authOptions = {
       if (user) {
         token.userId = user.id;
         token.username = user.username || user.name;
+        token.sub = user.id;
+        token.email = user.email;
       }
       return token;
     },
     async session({ session, token }) {
       if (token) {
-        session.user.id = token.userId;
+        const userId = token.userId || token.sub;
+        session.user.id = userId;
         session.user.username = token.username;
+        session.user.email = token.email;
+        session.user.isAdmin = token.email === process.env.ADMIN_EMAIL;
+
+        if (userId) {
+          await connectDB();
+          const user = await User.findById(userId)
+            .select("plan planType planExpiresAt username email")
+            .lean();
+
+          if (user) {
+            session.user.plan = user.plan || "free";
+            session.user.planType = user.planType || null;
+            session.user.planExpiresAt = user.planExpiresAt || null;
+            session.user.username = user.username;
+            session.user.email = user.email;
+            session.user.isAdmin = user.email === process.env.ADMIN_EMAIL;
+          } else {
+            session.user.plan = "free";
+            session.user.planType = null;
+            session.user.planExpiresAt = null;
+          }
+        }
       }
       return session;
     },

@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
+import { runDatabaseCleanup } from "@/lib/db/cleanup";
 
 let cached = global.mongoose;
+let cleanupRan = false;
 
 if (!cached) {
   cached = global.mongoose = { conn: null, promise: null };
@@ -33,6 +35,11 @@ export const connectDB = async () => {
   } catch (e) {
     cached.promise = null;
     throw e;
+  }
+
+  if (!cleanupRan) {
+    cleanupRan = true;
+    runDatabaseCleanup().catch(console.error);
   }
 
   return cached.conn;

@@ -26,6 +26,7 @@ import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import { common, createLowlight } from "lowlight";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSession } from "next-auth/react";
 import {
   Bold,
   Italic,
@@ -44,6 +45,8 @@ import {
 import toast from "react-hot-toast";
 import Tooltip from "@/components/ui/Tooltip";
 
+import UpgradeModal from "@/components/payments/UpgradeModal";
+import { AUTOSAVE_DELAY_MS } from "@/lib/constants";
 import ChartBlock from "./extensions/ChartBlock/ChartBlock";
 import CalloutBlock from "./extensions/CalloutBlock";
 import EditorToolbar from "./EditorToolbar";
@@ -71,6 +74,7 @@ export default function UnifiedEditor({
   onNoteIdChange,
   shareToken = null,
 }) {
+  const { data: session } = useSession();
   const [saving, setSaving] = useState(false);
   const [noteId, setNoteId] = useState(initialNoteId);
   const [isPageView, setIsPageView] = useState(false);
@@ -78,6 +82,7 @@ export default function UnifiedEditor({
   const [slashFilter, setSlashFilter] = useState("");
   const [slashPosition, setSlashPosition] = useState({ top: 0, left: 0 });
   const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [upgradeFeature, setUpgradeFeature] = useState(null);
   const [saveBlocked, setSaveBlocked] = useState(false);
   const [saveBlockedReason, setSaveBlockedReason] = useState(null);
   const [pdfExporting, setPdfExporting] = useState(false);
@@ -86,6 +91,8 @@ export default function UnifiedEditor({
   const [bubbleColorOpen, setBubbleColorOpen] = useState(false);
   const [bubbleHighlightOpen, setBubbleHighlightOpen] = useState(false);
   const [bubbleLinkOpen, setBubbleLinkOpen] = useState(false);
+  const initialContentHash = JSON.stringify(initialContent || { type: "doc", content: [{ type: "paragraph" }] });
+  const lastSavedContentHashRef = useRef(initialContentHash);
 
   const saveTimerRef = useRef(null);
   const slashStartRef = useRef(null);
@@ -146,6 +153,9 @@ export default function UnifiedEditor({
         openOnClick: false,
         autolink: true,
         linkOnPaste: true,
+        // Only permit safe protocols — blocks javascript:/data:/vbscript: hrefs.
+        protocols: ["http", "https", "mailto"],
+        validate: (href) => /^(https?:|mailto:)/i.test(href),
       }),
       SubscriptExt,
       SuperscriptExt,
@@ -170,10 +180,22 @@ export default function UnifiedEditor({
         if (event.key === "/" && !slashOpen && isEditable) {
           setTimeout(() => {
             const coords = view.coordsAtPos(view.state.selection.from);
-            setSlashPosition({
-              top: coords.bottom + 8,
-              left: coords.left,
-            });
+            // Clamp the floating menu fully inside the viewport so it is never
+            // clipped on small screens (menu is 280×≤320, see globals.css).
+            const MARGIN = 8;
+            const menuW = Math.min(280, window.innerWidth - MARGIN * 2);
+            const menuH = 320;
+            let left = coords.left;
+            if (left + menuW > window.innerWidth - MARGIN) {
+              left = window.innerWidth - menuW - MARGIN;
+            }
+            left = Math.max(MARGIN, left);
+            let top = coords.bottom + 8;
+            if (top + menuH > window.innerHeight - MARGIN) {
+              // Not enough room below — flip above the caret.
+              top = Math.max(MARGIN, coords.top - 8 - menuH);
+            }
+            setSlashPosition({ top, left });
             setSlashOpen(true);
             setSlashFilter("");
             slashStartRef.current = view.state.selection.from;
@@ -239,6 +261,12 @@ export default function UnifiedEditor({
     (content, { force = false } = {}) => {
       if (saveBlocked && !force) return;
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      const contentHash = JSON.stringify(content);
+      if (!force && contentHash === lastSavedContentHashRef.current) {
+        onSaveStatus?.("saved");
+        return;
+      }
+
       saveTimerRef.current = setTimeout(async () => {
         try {
           setSaving(true);
@@ -307,6 +335,7 @@ export default function UnifiedEditor({
             setSaveBlocked(false);
             setSaveBlockedReason(null);
             onSaveStatus?.("saved");
+            lastSavedContentHashRef.current = contentHash;
           }
         } catch {
           toast.error("Network error while saving");
@@ -314,7 +343,7 @@ export default function UnifiedEditor({
         } finally {
           setSaving(false);
         }
-      }, 1500);
+      }, AUTOSAVE_DELAY_MS);
     },
     [slug, namespace, noteId, onSaveStatus, onNoteIdChange, shareToken, saveBlocked]
   );
@@ -589,7 +618,14 @@ export default function UnifiedEditor({
                   toast.error("Save the note first before exporting");
                   return;
                 }
+                // Pro gate first — opening the upgrade modal must not leave the
+                // button stuck in a loading state.
+                if (session?.user?.plan !== "pro") {
+                  setUpgradeFeature("pdf_export");
+                  return;
+                }
                 setPdfExporting(true);
+
                 try {
                   const headers = {};
                   if (shareToken) {
@@ -599,6 +635,10 @@ export default function UnifiedEditor({
                   if (!res.ok) {
                     const data = await res.json().catch(() => ({}));
                     toast.error(data?.message || "PDF export failed");
+                    if (data?.upgradeRequired) {
+                      setUpgradeFeature("pdf_export");
+                      return;
+                    }
                     return;
                   }
                   const blob = await res.blob();
@@ -642,6 +682,11 @@ export default function UnifiedEditor({
           )}
         </div>
       </div>
+      <UpgradeModal
+        isOpen={Boolean(upgradeFeature)}
+        onClose={() => setUpgradeFeature(null)}
+        feature={upgradeFeature || "pdf_export"}
+      />
     </div>
   );
 }

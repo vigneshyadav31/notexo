@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, Suspense } from "react";
-import { signIn } from "next-auth/react";
+import { useState, Suspense, useEffect } from "react";
+import { signIn, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Mail, Lock, LogIn, Loader2 } from "lucide-react";
@@ -11,10 +11,28 @@ function LoginContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const { data: session, status: authStatus } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
   const error = searchParams.get("error");
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (authStatus === "authenticated") {
+      router.replace("/dashboard");
+    }
+  }, [authStatus, router]);
+
+  if (authStatus === "loading") {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-text-tertiary" />
+      </div>
+    );
+  }
+
+  if (authStatus === "authenticated") return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -92,6 +110,14 @@ function LoginContent() {
                   className="w-full pl-9 pr-3 py-2.5 text-sm bg-subtle border border-border-default rounded-lg outline-none focus:border-accent focus:ring-2 focus:ring-focus-ring text-text-primary placeholder:text-text-tertiary"
                   required
                 />
+              </div>
+              <div className="flex justify-end mt-1">
+                <Link
+                  href="/forgot-password"
+                  className="text-xs text-accent hover:text-accent-hover transition-colors"
+                >
+                  Forgot password?
+                </Link>
               </div>
             </div>
 

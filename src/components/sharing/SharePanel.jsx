@@ -9,12 +9,10 @@ import {
   Share2,
   Loader2,
   ChevronDown,
-  Trash2,
 } from "lucide-react";
 import AnonymousLinkManager from "./AnonymousLinkManager";
 import AccessRequestList from "./AccessRequestList";
-import Tooltip from "@/components/ui/Tooltip";
-import ConfirmAction from "@/components/ui/ConfirmAction";
+import SharedAccessManager from "./SharedAccessManager";
 import toast from "react-hot-toast";
 
 export default function SharePanel({ noteId, slug, username, isOpen, onClose }) {
@@ -30,7 +28,7 @@ export default function SharePanel({ noteId, slug, username, isOpen, onClose }) 
   const fetchNoteSettings = useCallback(async () => {
     if (!noteId) return;
     try {
-      const res = await fetch(`/api/notes?noteId=${noteId}&settings=true`);
+      const res = await fetch(`/api/notes/${noteId}`);
       if (res.ok) {
         const data = await res.json();
         setVisibility(data.note?.visibility || "private");
@@ -105,17 +103,13 @@ export default function SharePanel({ noteId, slug, username, isOpen, onClose }) 
     }
     setAddingUser(true);
     try {
-      const res = await fetch("/api/notes/settings", {
-        method: "PATCH",
+      const res = await fetch(`/api/notes/${noteId}/shared-with`, {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug,
-          namespace: "private",
-          addSharedUser: {
-            username: shareUsername.trim().toLowerCase(),
-            permission: sharePermission,
-            expiresAt: shareExpiry ? new Date(shareExpiry).toISOString() : null,
-          },
+          username: shareUsername.trim().toLowerCase(),
+          permission: sharePermission,
+          expiresAt: shareExpiry ? new Date(shareExpiry).toISOString() : null,
         }),
       });
       if (res.ok) {
@@ -131,58 +125,6 @@ export default function SharePanel({ noteId, slug, username, isOpen, onClose }) 
       toast.error("Network error");
     } finally {
       setAddingUser(false);
-    }
-  };
-
-  const removeSharedUser = async (userId) => {
-    try {
-      const res = await fetch(`/api/notes/${noteId}/shared-with`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
-      });
-      if (res.ok) {
-        toast.success("Access revoked");
-        fetchNoteSettings();
-      } else {
-        toast.error("Failed to revoke");
-      }
-    } catch {
-      toast.error("Network error");
-    }
-  };
-
-  const updateSharedUserPermission = async (userId, currentPerm) => {
-    const newPerm = currentPerm === "view" ? "edit" : "view";
-    // Optimistic update
-    setSharedWith((prev) =>
-      prev.map((s) =>
-        s.userId === userId ? { ...s, permission: newPerm } : s
-      )
-    );
-    try {
-      const res = await fetch(`/api/notes/${noteId}/shared-with`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, permission: newPerm }),
-      });
-      if (res.ok) {
-        toast.success(`Permission changed to ${newPerm}`);
-      } else {
-        setSharedWith((prev) =>
-          prev.map((s) =>
-            s.userId === userId ? { ...s, permission: currentPerm } : s
-          )
-        );
-        toast.error("Failed to update");
-      }
-    } catch {
-      setSharedWith((prev) =>
-        prev.map((s) =>
-          s.userId === userId ? { ...s, permission: currentPerm } : s
-        )
-      );
-      toast.error("Network error");
     }
   };
 
@@ -326,51 +268,14 @@ export default function SharePanel({ noteId, slug, username, isOpen, onClose }) 
               </div>
             </div>
 
-            {/* Shared users list */}
+            {/* Shared users list — unified component */}
             {sharedWith.length > 0 && (
-              <div className="mt-3 space-y-1">
-                {sharedWith.map((entry) => (
-                  <div
-                    key={entry.userId}
-                    className="flex items-center justify-between px-3 py-2 bg-subtle rounded-lg"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-full bg-accent-light flex items-center justify-center">
-                        <span className="text-xs font-medium text-accent">
-                          {(entry.username || "U")[0].toUpperCase()}
-                        </span>
-                      </div>
-                      <span className="text-sm font-medium text-text-primary truncate">
-                        @{entry.username || "user"}
-                      </span>
-                      <Tooltip content="Click to toggle permission">
-                        <button
-                          onClick={() =>
-                            updateSharedUserPermission(
-                              entry.userId,
-                              entry.permission
-                            )
-                          }
-                          className={`text-xs font-medium px-1.5 py-0.5 rounded cursor-pointer transition-colors duration-fast ${
-                            entry.permission === "edit"
-                              ? "bg-accent-light text-accent hover:bg-accent/20"
-                              : "bg-hover text-text-secondary hover:bg-muted-bg"
-                          }`}
-                        >
-                          {entry.permission}
-                        </button>
-                      </Tooltip>
-                    </div>
-                    <Tooltip content="Remove access">
-                      <ConfirmAction
-                        onConfirm={() => removeSharedUser(entry.userId)}
-                        className="p-1 rounded-md text-text-tertiary hover:text-error hover:bg-error-light transition-colors duration-fast"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </ConfirmAction>
-                    </Tooltip>
-                  </div>
-                ))}
+              <div className="mt-3">
+                <SharedAccessManager
+                  noteId={noteId}
+                  sharedWith={sharedWith}
+                  onUpdate={fetchNoteSettings}
+                />
               </div>
             )}
           </section>

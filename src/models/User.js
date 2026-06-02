@@ -40,6 +40,40 @@ const UserSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    resetTokenHash: {
+      type: String,
+      default: null,
+    },
+    resetTokenExpiresAt: {
+      type: Date,
+      default: null,
+    },
+    plan: {
+      type: String,
+      enum: ["free", "pro"],
+      default: "free",
+    },
+    planType: {
+      type: String,
+      enum: ["monthly", "yearly", "lifetime", null],
+      default: null,
+    },
+    planActivatedAt: {
+      type: Date,
+      default: null,
+    },
+    planExpiresAt: {
+      type: Date,
+      default: null,
+    },
+    lastOrderId: {
+      type: String,
+      default: null,
+    },
+    lastPaymentId: {
+      type: String,
+      default: null,
+    },
   },
   {
     timestamps: true,

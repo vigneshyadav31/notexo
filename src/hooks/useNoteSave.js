@@ -16,6 +16,7 @@ import { AUTOSAVE_DELAY_MS } from "@/lib/constants";
  */
 export function useNoteSave({ slug, namespace, noteId, onSaveStatus, onNoteIdChange }) {
   const saveTimer = useRef(null);
+  const lastSavedRef = useRef(null);
   const latestNoteId = useRef(noteId);
 
   // Keep ref in sync with prop
@@ -23,6 +24,12 @@ export function useNoteSave({ slug, namespace, noteId, onSaveStatus, onNoteIdCha
 
   const save = useCallback(
     (content) => {
+      const contentHash = JSON.stringify(content);
+      if (contentHash === lastSavedRef.current) {
+        onSaveStatus?.("saved");
+        return;
+      }
+
       if (saveTimer.current) clearTimeout(saveTimer.current);
 
       onSaveStatus?.("saving");
@@ -56,6 +63,7 @@ export function useNoteSave({ slug, namespace, noteId, onSaveStatus, onNoteIdCha
 
           if (data.noteId && !latestNoteId.current) {
             latestNoteId.current = data.noteId;
+          lastSavedRef.current = contentHash;
             onNoteIdChange?.(data.noteId);
           }
 

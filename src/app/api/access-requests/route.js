@@ -80,7 +80,7 @@ export async function POST(request) {
     if (!session) return unauthorized();
 
     // Rate limit by userId
-    const { allowed, remaining, resetAt } = rateLimit(`access-req:user:${session.user.id}`, 10, 60 * 60 * 1000);
+    const { allowed, remaining, resetAt } = await rateLimit(`access-req:user:${session.user.id}`, 10, 60 * 60 * 1000);
     if (!allowed) {
       return tooManyRequests(`Too many access requests. Try again after ${new Date(resetAt).toISOString()}.`);
     }

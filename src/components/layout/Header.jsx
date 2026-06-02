@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { FileText, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import { FileText, Menu, X, LogOut, LayoutDashboard, Shield } from "lucide-react";
 import Image from "next/image";
 
 export default function Header() {
@@ -35,7 +35,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
           <NavLink href="/">Home</NavLink>
           <NavLink href="/about">About</NavLink>
         </nav>
@@ -54,6 +54,15 @@ export default function Header() {
                 <LayoutDashboard className="w-4 h-4" />
                 Dashboard
               </Link>
+              {session.user.isAdmin && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-accent bg-accent-light rounded-md hover:bg-accent/10 transition-colors duration-fast"
+                >
+                  <Shield className="w-4 h-4" />
+                  Admin
+                </Link>
+              )}
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-text-secondary hover:text-text-primary rounded-md hover:bg-hover transition-colors duration-fast"
@@ -85,20 +94,26 @@ export default function Header() {
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           className="md:hidden p-2 rounded-md hover:bg-hover transition-colors duration-fast"
-          aria-label="Toggle menu"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
           suppressHydrationWarning
         >
           {mobileOpen ? (
-            <X className="w-5 h-5 text-text-primary" />
+            <X className="w-5 h-5 text-text-primary" aria-hidden="true" />
           ) : (
-            <Menu className="w-5 h-5 text-text-primary" />
+            <Menu className="w-5 h-5 text-text-primary" aria-hidden="true" />
           )}
         </button>
       </div>
 
       {/* Mobile Nav Overlay */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-border-default bg-surface/95 backdrop-blur-xl">
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="md:hidden border-t border-border-default bg-surface/95 backdrop-blur-xl"
+        >
           <div className="px-5 py-4 flex flex-col gap-1">
             <MobileNavLink href="/" onClick={() => setMobileOpen(false)}>
               Home
@@ -148,7 +163,7 @@ export default function Header() {
               </>
             )}
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

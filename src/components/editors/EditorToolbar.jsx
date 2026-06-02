@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   Bold,
@@ -40,6 +40,7 @@ import ColorPicker from "./ColorPicker";
 import LinkPopover from "./LinkPopover";
 import ImageModal from "./ImageModal";
 import TableSizePicker from "./TableSizePicker";
+import useAnchoredPosition from "./useAnchoredPosition";
 
 /**
  * EditorToolbar — Full sticky toolbar for the unified editor.
@@ -68,20 +69,9 @@ export default function EditorToolbar({
   const fontBtnRef = useRef(null);
   const tableBtnRef = useRef(null);
 
-  /* Close all portal dropdowns on scroll — prevents stale floating modals */
-  useEffect(() => {
-    const closeAll = () => {
-      setColorPickerOpen(false);
-      setHighlightPickerOpen(false);
-      setLinkPopoverOpen(false);
-      setFontMenuOpen(false);
-      setTableSizeOpen(false);
-    };
-    window.addEventListener("scroll", closeAll, true);
-    return () => window.removeEventListener("scroll", closeAll, true);
-  }, []);
-
-
+  // Each popover manages its own scroll/outside-click close via useAnchoredPosition,
+  // so no global scroll handler is needed here (it would fight the link popover's
+  // intentional "stay open while the mobile keyboard scrolls" behaviour).
 
   const FONT_FAMILIES = [
     { label: "Default (Inter)", value: "Inter" },
@@ -435,55 +425,14 @@ export default function EditorToolbar({
  * Renders via portal to escape toolbar overflow clipping.
  */
 function FontFamilyMenu({ editor, fonts, isOpen, onClose, triggerRef }) {
-  const menuRef = useRef(null);
-  const [coords, setCoords] = useState({ top: 0, left: 0 });
-  const [mounted, setMounted] = useState(false);
+  const { menuRef, portalTarget, style } = useAnchoredPosition({
+    isOpen,
+    triggerRef,
+    onClose,
+    gap: 4,
+  });
 
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
-
-  useEffect(() => {
-    if (isOpen && triggerRef?.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      const menuWidth = 192;
-      let left = rect.left;
-      if (left + menuWidth > window.innerWidth - 8) {
-        left = window.innerWidth - menuWidth - 8;
-      }
-      setCoords({ top: rect.bottom + 4, left });
-    }
-  }, [isOpen, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e) => {
-      if (
-        menuRef.current && !menuRef.current.contains(e.target) &&
-        triggerRef?.current && !triggerRef.current.contains(e.target)
-      ) {
-        onClose();
-      }
-    };
-    const handleEscape = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    const handleScroll = () => onClose();
-    const timer = setTimeout(() => {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleEscape);
-      window.addEventListener("scroll", handleScroll, true);
-    }, 10);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [isOpen, onClose, triggerRef]);
-
-  if (!isOpen || !mounted) return null;
+  if (!isOpen || !portalTarget) return null;
 
   const handleSelect = (font) => {
     editor.chain().focus().setFontFamily(font).run();
@@ -495,15 +444,10 @@ function FontFamilyMenu({ editor, fonts, isOpen, onClose, triggerRef }) {
       ref={menuRef}
       className="bg-surface border border-border-default rounded-lg shadow-lg py-1 w-48"
       /*
-       * Inline style required: dropdown position uses runtime pixel values.
-       * Documented exception.
+       * Inline style required: dropdown position uses runtime pixel values from
+       * useAnchoredPosition (viewport-clamped). Documented exception.
        */
-      style={{
-        position: "fixed",
-        top: coords.top,
-        left: coords.left,
-        zIndex: 80,
-      }}
+      style={style}
     >
       {fonts.map((f) => (
         <button
@@ -526,7 +470,7 @@ function FontFamilyMenu({ editor, fonts, isOpen, onClose, triggerRef }) {
         </button>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    portalTarget
   );
 }
 

@@ -3,7 +3,7 @@
  * Import from here — never use magic strings or numbers inline.
  */
 
-export const AUTOSAVE_DELAY_MS = 1500;
+export const AUTOSAVE_DELAY_MS = 5000;
 export const OTP_EXPIRY_MINUTES = 10;
 export const MAX_SLUG_LENGTH = 100;
 export const MIN_SLUG_LENGTH = 1;
@@ -15,6 +15,18 @@ export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const SUPPORT_REQUEST_RATE_LIMIT = 3;
 export const FEEDBACK_RATE_LIMIT = 5;
 export const PASSWORD_UNLOCK_MAX_ATTEMPTS = 5;
+
+// Plan limits and pricing
+export const PLAN_LIMITS = {
+  FREE_PRIVATE_NOTES: 3,
+  FREE_SHARE_LINKS_PER_NOTE: 2,
+};
+
+export const PLAN_PRICES = {
+  MONTHLY: { amount: 49, label: "INR 49/month", type: "monthly" },
+  YEARLY: { amount: 399, label: "INR 399/year", type: "yearly" },
+  LIFETIME: { amount: 999, label: "INR 999 one-time", type: "lifetime" },
+};
 
 // Content length validation
 export const MIN_OWNERSHIP_PROOF_LENGTH = 50;
@@ -82,7 +94,42 @@ export const HIGHLIGHT_COLORS = [
 ];
 
 // Feedback types
-export const FEEDBACK_TYPES = ["bug", "feature", "general"];
+export const FEEDBACK_TYPES = ["bug", "feature", "general", "domain_whitelist"];
 
 // Support request types
 export const SUPPORT_REQUEST_TYPES = ["password_recovery"];
+
+// Email domain whitelist — only these domains (+ edu/corporate suffixes) are accepted
+export const WHITELISTED_EMAIL_DOMAINS = new Set([
+  // Major providers
+  "gmail.com", "googlemail.com",
+  "yahoo.com", "yahoo.co.uk", "yahoo.co.in", "yahoo.com.au", "ymail.com",
+  "outlook.com", "hotmail.com", "hotmail.co.uk", "hotmail.in", "live.com",
+  "msn.com", "windowslive.com",
+  "icloud.com", "me.com", "mac.com",
+  "protonmail.com", "proton.me",
+  "zoho.com",
+  "aol.com",
+  // Indian providers
+  "rediffmail.com",
+  // German
+  "web.de", "gmx.de", "gmx.net", "gmx.com",
+  // French
+  "laposte.net", "free.fr", "orange.fr", "sfr.fr",
+  // Russian
+  "mail.ru", "yandex.ru", "yandex.com",
+  // UK
+  "btinternet.com", "virginmedia.com", "sky.com",
+  // Developer / professional
+  "pm.me", "fastmail.com", "hey.com", "tutanota.com",
+]);
+
+// Educational domain suffixes — check with .endsWith()
+export const WHITELISTED_EDU_SUFFIXES = [
+  ".edu", ".ac.in", ".ac.uk", ".edu.au", ".ac.nz",
+];
+
+// Corporate domain suffixes (broad allowance for business emails)
+export const WHITELISTED_CORPORATE_SUFFIXES = [
+  ".gov", ".gov.in", ".gov.uk", ".mil",
+];

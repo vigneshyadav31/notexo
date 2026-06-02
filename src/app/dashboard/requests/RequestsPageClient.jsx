@@ -1,7 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
   Inbox,
@@ -10,16 +10,15 @@ import {
   Loader2,
   Clock,
   User,
-  Shield,
   ChevronDown,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import SharedAccessManager from "@/components/sharing/SharedAccessManager";
 
 const STATUS_CLASSES = {
   pending: "bg-warning-light text-warning",
   approved: "bg-success-light text-success",
   rejected: "bg-error-light text-error",
-  revoked: "bg-muted-bg text-text-tertiary",
 };
 
 export default function RequestsPage() {
@@ -52,20 +51,18 @@ export default function RequestsPage() {
     }
   }, []);
 
-  const handleResolve = useCallback(async (requestId, action, permission = "view") => {
+  const handleResolve = useCallback(async (requestId, action, permission = "view", expiresAt = null) => {
     try {
+      const body = { action, permission };
+      if (expiresAt) body.expiresAt = expiresAt;
+
       const res = await fetch(`/api/access-requests/${requestId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, permission }),
+        body: JSON.stringify(body),
       });
       if (res.ok) {
-        const messages = {
-          approve: "Access granted",
-          reject: "Request rejected",
-          revoke: "Access revoked",
-        };
-        toast.success(messages[action] || "Done");
+        toast.success(action === "approve" ? "Access granted" : "Request rejected");
         fetchRequests();
       } else {
         toast.error("Failed to process request");
@@ -75,28 +72,28 @@ export default function RequestsPage() {
     }
   }, [fetchRequests]);
 
-  const handlePermissionToggle = useCallback(async (req) => {
-    const newPermission = req.resolvedPermission === "edit" ? "view" : "edit";
-    try {
-      const res = await fetch(`/api/notes/${req.noteId}/shared-with`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: req.requestedBy, permission: newPermission }),
-      });
-      if (res.ok) {
-        setRequests((prev) =>
-          prev.map((r) =>
-            r._id === req._id ? { ...r, resolvedPermission: newPermission } : r
-          )
-        );
-        toast.success(`Permission updated to ${newPermission}`);
-      } else {
-        toast.error("Failed to update permission");
+  const pendingRequests = useMemo(() => requests.filter((r) => r.status === "pending"), [requests]);
+  const rejectedRequests = useMemo(() => requests.filter((r) => r.status === "rejected"), [requests]);
+
+  // Group approved requests by note so each note's granted users render in one
+  // unified SharedAccessManager (toggle permission / edit expiry / revoke).
+  const approvedByNote = useMemo(() => {
+    const groups = new Map();
+    for (const r of requests) {
+      if (r.status !== "approved") continue;
+      if (!groups.has(r.noteId)) {
+        groups.set(r.noteId, { noteId: r.noteId, noteSlug: r.noteSlug, entries: [] });
       }
-    } catch {
-      toast.error("Network error");
+      groups.get(r.noteId).entries.push({
+        userId: r.requestedBy,
+        username: r.requestedByUsername,
+        permission: r.resolvedPermission || "view",
+        source: "approval",
+        expiresAt: r.resolvedExpiry || null,
+      });
     }
-  }, []);
+    return Array.from(groups.values());
+  }, [requests]);
 
   if (status === "loading" || loading) {
     return (
@@ -105,9 +102,6 @@ export default function RequestsPage() {
       </div>
     );
   }
-
-  const pendingRequests = requests.filter((r) => r.status === "pending");
-  const resolvedRequests = requests.filter((r) => r.status !== "pending");
 
   return (
     <div className="max-w-page mx-auto px-5 lg:px-8 py-8">
@@ -128,31 +122,76 @@ export default function RequestsPage() {
         ) : (
           <div className="space-y-3">
             {pendingRequests.map((req) => (
-              <RequestCard
+              <PendingRequestCard
                 key={req._id}
                 req={req}
                 onResolve={handleResolve}
-                onPermissionToggle={handlePermissionToggle}
               />
             ))}
           </div>
         )}
       </section>
 
-      {/* Resolved */}
-      {resolvedRequests.length > 0 && (
+      {/* Approved — fully manageable (toggle permission, edit expiry, revoke) */}
+      {approvedByNote.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-sm font-semibold text-text-secondary uppercase tracking-wide mb-3">
+            Approved
+          </h2>
+          <div className="space-y-4">
+            {approvedByNote.map((group) => (
+              <div
+                key={group.noteId}
+                className="bg-surface rounded-xl border border-border-default p-4 sm:p-5"
+              >
+                <p className="text-xs text-text-tertiary mb-3">
+                  Note:{" "}
+                  <span className="font-medium text-text-secondary">
+                    {group.noteSlug || group.noteId}
+                  </span>
+                </p>
+                <SharedAccessManager
+                  noteId={group.noteId}
+                  sharedWith={group.entries}
+                  onUpdate={fetchRequests}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Rejected */}
+      {rejectedRequests.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-text-secondary uppercase tracking-wide mb-3">
-            Resolved ({resolvedRequests.length})
+            Rejected ({rejectedRequests.length})
           </h2>
           <div className="space-y-3">
-            {resolvedRequests.map((req) => (
-              <RequestCard
+            {rejectedRequests.map((req) => (
+              <div
                 key={req._id}
-                req={req}
-                onResolve={handleResolve}
-                onPermissionToggle={handlePermissionToggle}
-              />
+                className="bg-surface rounded-xl border border-border-default p-4 sm:p-5"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <User className="w-4 h-4 text-text-tertiary flex-shrink-0" />
+                  <span className="text-sm font-semibold text-text-primary truncate">
+                    @{req.requestedByUsername || "Unknown"}
+                  </span>
+                  <span className={`text-xs font-medium px-2 py-0.5 rounded capitalize flex-shrink-0 ${STATUS_CLASSES.rejected}`}>
+                    rejected
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-text-tertiary mt-2">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {new Date(req.requestedAt).toLocaleString()}
+                  </span>
+                  <span>
+                    Note: <span className="font-medium text-text-secondary">{req.noteSlug || req.noteId}</span>
+                  </span>
+                </div>
+              </div>
             ))}
           </div>
         </section>
@@ -161,9 +200,9 @@ export default function RequestsPage() {
   );
 }
 
-function RequestCard({ req, onResolve, onPermissionToggle }) {
-  const isPending = req.status === "pending";
-  const isApproved = req.status === "approved";
+function PendingRequestCard({ req, onResolve }) {
+  const [selectedPermission, setSelectedPermission] = useState("view");
+  const [expiry, setExpiry] = useState("");
 
   return (
     <div className="bg-surface rounded-xl border border-border-default p-4 sm:p-5">
@@ -174,26 +213,10 @@ function RequestCard({ req, onResolve, onPermissionToggle }) {
           <span className="text-sm font-semibold text-text-primary truncate">
             @{req.requestedByUsername || "Unknown"}
           </span>
-          <span
-            className={`text-xs font-medium px-2 py-0.5 rounded capitalize flex-shrink-0 ${
-              STATUS_CLASSES[req.status] || "bg-subtle text-text-secondary"
-            }`}
-          >
-            {req.status}
+          <span className={`text-xs font-medium px-2 py-0.5 rounded capitalize flex-shrink-0 ${STATUS_CLASSES.pending}`}>
+            pending
           </span>
         </div>
-        {isApproved && req.resolvedPermission && (
-          <button
-            onClick={() => onPermissionToggle(req)}
-            className={`flex-shrink-0 text-xs font-medium px-2.5 py-1 rounded-full border transition-colors duration-fast ${
-              req.resolvedPermission === "edit"
-                ? "bg-accent-light text-accent border-accent/20 hover:bg-accent/10"
-                : "bg-subtle text-text-secondary border-border-default hover:bg-hover"
-            }`}
-          >
-            {req.resolvedPermission === "edit" ? "✏️ Edit" : "👁 View"}
-          </button>
-        )}
       </div>
 
       {/* Meta */}
@@ -210,42 +233,44 @@ function RequestCard({ req, onResolve, onPermissionToggle }) {
         </span>
       </div>
 
+      {/* Permission + Expiry selectors */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <div className="relative">
+          <select
+            value={selectedPermission}
+            onChange={(e) => setSelectedPermission(e.target.value)}
+            className="appearance-none pl-3 pr-7 py-1.5 text-xs font-medium bg-subtle border border-border-default rounded-md outline-none focus:border-accent text-text-primary cursor-pointer"
+          >
+            <option value="view">View</option>
+            <option value="edit">Edit</option>
+          </select>
+          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-text-tertiary pointer-events-none" />
+        </div>
+        <input
+          type="datetime-local"
+          value={expiry}
+          onChange={(e) => setExpiry(e.target.value)}
+          className="px-2.5 py-1.5 text-xs bg-subtle border border-border-default rounded-md outline-none focus:border-accent text-text-primary"
+          placeholder="Expiry"
+        />
+      </div>
+
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-2">
-        {isPending && (
-          <>
-            <button
-              onClick={() => onResolve(req._id, "approve", "view")}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-success-light text-success rounded-md hover:bg-green-100 transition-colors duration-fast"
-            >
-              <Check className="w-3.5 h-3.5" />
-              Grant View
-            </button>
-            <button
-              onClick={() => onResolve(req._id, "approve", "edit")}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-accent-light text-accent rounded-md hover:bg-purple-100 transition-colors duration-fast"
-            >
-              <Check className="w-3.5 h-3.5" />
-              Grant Edit
-            </button>
-            <button
-              onClick={() => onResolve(req._id, "reject")}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-error-light text-error rounded-md hover:bg-red-100 transition-colors duration-fast"
-            >
-              <X className="w-3.5 h-3.5" />
-              Reject
-            </button>
-          </>
-        )}
-        {isApproved && (
-          <button
-            onClick={() => onResolve(req._id, "revoke")}
-            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-error-light text-error rounded-md hover:bg-red-100 transition-colors duration-fast"
-          >
-            <Shield className="w-3.5 h-3.5" />
-            Revoke Access
-          </button>
-        )}
+        <button
+          onClick={() => onResolve(req._id, "approve", selectedPermission, expiry ? new Date(expiry).toISOString() : null)}
+          className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-success-light text-success rounded-md hover:bg-green-100 transition-colors duration-fast"
+        >
+          <Check className="w-3.5 h-3.5" />
+          Approve
+        </button>
+        <button
+          onClick={() => onResolve(req._id, "reject")}
+          className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-error-light text-error rounded-md hover:bg-red-100 transition-colors duration-fast"
+        >
+          <X className="w-3.5 h-3.5" />
+          Reject
+        </button>
       </div>
     </div>
   );

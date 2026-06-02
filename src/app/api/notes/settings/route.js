@@ -93,22 +93,16 @@ export async function PATCH(request) {
       const targetUser = await User.findOne({ username: username.toLowerCase() });
       if (!targetUser) return notFound(`User @${username} not found`);
 
-      const existing = note.sharedWith.find(
-        (s) => s.userId?.toString() === targetUser._id.toString()
-      );
-      if (existing) {
-        existing.permission = permission;
-        existing.expiresAt = sharedExpiry ? new Date(sharedExpiry) : null;
-      } else {
-        note.sharedWith.push({
-          userId: targetUser._id,
-          permission,
-          expiresAt: sharedExpiry ? new Date(sharedExpiry) : null,
-        });
-      }
+      const { grantAccess } = await import("@/lib/services/accessService");
+      await grantAccess(note._id, {
+        userId: targetUser._id,
+        permission,
+        expiresAt: sharedExpiry || null,
+        accessRequestId: null,
+      });
+    } else {
+      await note.save();
     }
-
-    await note.save();
     return ok();
   } catch (err) {
     console.error("PATCH /api/notes/settings error:", err);

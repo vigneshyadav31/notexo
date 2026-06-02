@@ -5,7 +5,6 @@ import { Toaster } from "react-hot-toast";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Providers from "@/components/Providers";
-import GitHubBanner from "@/components/ui/GitHubBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -129,9 +128,16 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning
       >
         <Providers>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary-btn focus:text-text-inverted focus:text-sm focus:font-medium focus:shadow-lg"
+          >
+            Skip to content
+          </a>
           <Header />
-          <main className="flex-1 pt-14">{children}</main>
-          {/* <GitHubBanner /> */}
+          <main id="main-content" tabIndex={-1} className="flex-1 pt-14 outline-none">
+            {children}
+          </main>
           <Footer />
           <Toaster
             position="bottom-center"

@@ -46,14 +46,28 @@ const NoteSchema = new mongoose.Schema(
         userId: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "User",
+          required: true,
         },
         permission: {
           type: String,
           enum: ["view", "edit"],
           default: "view",
+          required: true,
         },
         expiresAt: {
           type: Date,
+          default: null,
+        },
+        // How this access was granted: directly by the owner (typing a username)
+        // or by approving an access request. Informational for the UI/audit trail.
+        source: {
+          type: String,
+          enum: ["direct", "approval"],
+          default: "direct",
+        },
+        accessRequestId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "AccessRequest",
           default: null,
         },
       },

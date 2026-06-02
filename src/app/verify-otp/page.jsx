@@ -11,6 +11,7 @@ function VerifyOtpContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
+  const mode = searchParams.get("mode") || "register";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,14 +25,21 @@ function VerifyOtpContent() {
       const res = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp }),
+        body: JSON.stringify({ email, otp, mode }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
         toast.error(data.message || "Verification failed");
+      } else if (mode === "reset") {
+        // Password reset mode — redirect to reset-password with token
+        toast.success("Code verified! Set your new password.");
+        router.push(
+          `/reset-password?token=${encodeURIComponent(data.resetToken)}&email=${encodeURIComponent(email)}`
+        );
       } else {
+        // Registration mode
         toast.success("Email verified! You can now log in.");
         router.push("/login");
       }
@@ -50,7 +58,7 @@ function VerifyOtpContent() {
             <Shield className="w-7 h-7 text-accent" />
           </div>
           <h1 className="text-2xl font-bold text-text-primary mb-1">
-            Verify your email
+            {mode === "reset" ? "Enter reset code" : "Verify your email"}
           </h1>
           <p className="text-sm text-text-secondary">
             We sent a 6-digit code to{" "}

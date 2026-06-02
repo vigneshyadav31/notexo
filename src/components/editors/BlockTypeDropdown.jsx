@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
-
-const PORTAL_ROOT_ID = "modal-root";
 import { ChevronDown } from "lucide-react";
+import useAnchoredPosition from "./useAnchoredPosition";
 
 const BLOCK_TYPES = [
   { label: "Paragraph", value: "paragraph" },
@@ -38,58 +37,18 @@ function getLabel(value) {
  */
 export default function BlockTypeDropdown({ editor }) {
   const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState({ top: 0, left: 0 });
-  const [mounted, setMounted] = useState(false);
   const triggerRef = useRef(null);
-  const menuRef = useRef(null);
   const currentType = getCurrentBlockType(editor);
 
-  const [portalTarget, setPortalTarget] = useState(null);
+  const closeMenu = () => setOpen(false);
+  const { menuRef, portalTarget, style } = useAnchoredPosition({
+    isOpen: open,
+    triggerRef,
+    onClose: closeMenu,
+    gap: 4,
+  });
 
-  useEffect(() => {
-    setMounted(true);
-    setPortalTarget(
-      document.getElementById(PORTAL_ROOT_ID) || document.body
-    );
-    return () => setMounted(false);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleClickOutside = (e) => {
-      if (
-        triggerRef.current &&
-        !triggerRef.current.contains(e.target) &&
-        menuRef.current &&
-        !menuRef.current.contains(e.target)
-      ) {
-        setOpen(false);
-      }
-    };
-    const handleEscape = (e) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    const handleScroll = () => setOpen(false);
-    const timer = setTimeout(() => {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleEscape);
-      window.addEventListener("scroll", handleScroll, true);
-    }, 10);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [open]);
-
-  const handleToggle = () => {
-    if (!open && triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setCoords({ top: rect.bottom + 4, left: rect.left });
-    }
-    setOpen(!open);
-  };
+  const handleToggle = () => setOpen((prev) => !prev);
 
   const applyBlockType = (value) => {
     if (!editor) return;
@@ -108,43 +67,31 @@ export default function BlockTypeDropdown({ editor }) {
   };
 
   const dropdownMenu =
-    open && mounted && portalTarget
+    open && portalTarget
       ? createPortal(
-          <>
-            {/* Invisible overlay to catch outside clicks */}
-            <div
-              className="fixed inset-0 z-[79]"
-              onClick={() => setOpen(false)}
-            />
-            <div
-              ref={menuRef}
-              className="bg-surface border border-border-default rounded-lg shadow-lg py-1 w-44"
-              /*
-               * Inline style required: dropdown position uses runtime pixel values
-               * from getBoundingClientRect(). Documented exception.
-               */
-              style={{
-                position: "fixed",
-                top: coords.top,
-                left: coords.left,
-                zIndex: 80,
-              }}
-            >
-              {BLOCK_TYPES.map((bt) => (
-                <button
-                  key={bt.value}
-                  onClick={() => applyBlockType(bt.value)}
-                  className={`w-full text-left px-3 py-1.5 text-sm cursor-pointer transition-colors duration-fast ${
-                    currentType === bt.value
-                      ? "bg-accent-light text-accent font-medium"
-                      : "text-text-primary hover:bg-hover"
-                  }`}
-                >
-                  {bt.label}
-                </button>
-              ))}
-            </div>
-          </>,
+          <div
+            ref={menuRef}
+            className="bg-surface border border-border-default rounded-lg shadow-lg py-1 w-44"
+            /*
+             * Inline style required: dropdown position uses runtime pixel values
+             * from useAnchoredPosition (viewport-clamped). Documented exception.
+             */
+            style={style}
+          >
+            {BLOCK_TYPES.map((bt) => (
+              <button
+                key={bt.value}
+                onClick={() => applyBlockType(bt.value)}
+                className={`w-full text-left px-3 py-1.5 text-sm cursor-pointer transition-colors duration-fast ${
+                  currentType === bt.value
+                    ? "bg-accent-light text-accent font-medium"
+                    : "text-text-primary hover:bg-hover"
+                }`}
+              >
+                {bt.label}
+              </button>
+            ))}
+          </div>,
           portalTarget
         )
       : null;

@@ -7,6 +7,8 @@ export function sanitizeUser(user) {
   delete obj.passwordHash;
   delete obj.otpHash;
   delete obj.otpExpiresAt;
+  delete obj.resetTokenHash;
+  delete obj.resetTokenExpiresAt;
   delete obj.__v;
   return obj;
 }

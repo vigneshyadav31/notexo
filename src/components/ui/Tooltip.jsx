@@ -1,6 +1,14 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback, useId } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useId,
+  cloneElement,
+  isValidElement,
+} from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -65,6 +73,17 @@ export default function Tooltip({ content, children, delay = 400, shortcut }) {
 
   if (!content) return children;
 
+  // Give icon-only triggers an accessible name from the tooltip text, unless the
+  // child already provides one. This makes every tooltip-wrapped button readable
+  // by screen readers without touching each call site.
+  const labelledChild =
+    isValidElement(children) &&
+    typeof content === "string" &&
+    !children.props["aria-label"] &&
+    !children.props["aria-labelledby"]
+      ? cloneElement(children, { "aria-label": content })
+      : children;
+
   const isTop = coords.placement === "top";
 
   const tooltipEl =
@@ -118,7 +137,7 @@ export default function Tooltip({ content, children, delay = 400, shortcut }) {
         className="inline-flex"
         aria-describedby={visible ? tooltipId : undefined}
       >
-        {children}
+        {labelledChild}
       </div>
       {tooltipEl}
     </>

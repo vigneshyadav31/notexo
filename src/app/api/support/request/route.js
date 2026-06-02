@@ -43,8 +43,8 @@ export async function POST(request) {
     }
 
     // Rate limit: 3 requests per IP per 24h AND 3 per email per 24h
-    const ipResult = rateLimit(`support:ip:${ip}`, SUPPORT_REQUEST_RATE_LIMIT, 24 * 60 * 60 * 1000);
-    const emailResult = rateLimit(`support:email:${claimantEmail.toLowerCase()}`, SUPPORT_REQUEST_RATE_LIMIT, 24 * 60 * 60 * 1000);
+    const ipResult = await rateLimit(`support:ip:${ip}`, SUPPORT_REQUEST_RATE_LIMIT, 24 * 60 * 60 * 1000);
+    const emailResult = await rateLimit(`support:email:${claimantEmail.toLowerCase()}`, SUPPORT_REQUEST_RATE_LIMIT, 24 * 60 * 60 * 1000);
 
     if (!ipResult.allowed || !emailResult.allowed) {
       return tooManyRequests(

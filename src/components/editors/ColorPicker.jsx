@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
+import useAnchoredPosition from "./useAnchoredPosition";
 
 const TEXT_COLORS = [
   { name: "Default", value: null },
@@ -34,53 +34,14 @@ const HIGHLIGHT_COLORS = [
  * No window.prompt.
  */
 export default function ColorPicker({ editor, type = "textColor", isOpen, onClose, triggerRef }) {
-  const menuRef = useRef(null);
-  const [coords, setCoords] = useState({ top: 0, left: 0 });
-  const [mounted, setMounted] = useState(false);
-  const [portalTarget, setPortalTarget] = useState(null);
   const colors = type === "highlight" ? HIGHLIGHT_COLORS : TEXT_COLORS;
+  const { menuRef, portalTarget, style } = useAnchoredPosition({
+    isOpen,
+    triggerRef,
+    onClose,
+  });
 
-  useEffect(() => {
-    setMounted(true);
-    setPortalTarget(document.getElementById("modal-root") || document.body);
-    return () => setMounted(false);
-  }, []);
-
-  useEffect(() => {
-    if (isOpen && triggerRef?.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setCoords({ top: rect.bottom + 6, left: rect.left });
-    }
-  }, [isOpen, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e) => {
-      if (
-        menuRef.current && !menuRef.current.contains(e.target) &&
-        triggerRef?.current && !triggerRef.current.contains(e.target)
-      ) {
-        onClose();
-      }
-    };
-    const handleEscape = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    const handleScroll = () => onClose();
-    const timer = setTimeout(() => {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleEscape);
-      window.addEventListener("scroll", handleScroll, true);
-    }, 10);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [isOpen, onClose, triggerRef]);
-
-  if (!isOpen || !mounted || !portalTarget) return null;
+  if (!isOpen || !portalTarget) return null;
 
   const applyColor = (color) => {
     if (type === "highlight") {
@@ -104,15 +65,10 @@ export default function ColorPicker({ editor, type = "textColor", isOpen, onClos
       ref={menuRef}
       className="bg-surface border border-border-default rounded-lg shadow-lg p-2 w-48"
       /*
-       * Inline style required: popover position uses runtime pixel values
-       * from getBoundingClientRect(). Documented exception.
+       * Inline style required: popover position uses runtime pixel values from
+       * useAnchoredPosition (viewport-clamped). Documented exception.
        */
-      style={{
-        position: "fixed",
-        top: coords.top,
-        left: coords.left,
-        zIndex: 80,
-      }}
+      style={style}
     >
       <p className="text-xs font-medium text-text-tertiary mb-2 px-1">
         {type === "highlight" ? "Highlight" : "Text Color"}

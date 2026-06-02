@@ -15,9 +15,12 @@ import {
   Clock,
   Link as LinkIcon,
   Inbox,
+  Users,
+  CreditCard,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import ConfirmAction from "@/components/ui/ConfirmAction";
+import UpgradeModal from "@/components/payments/UpgradeModal";
 
 export default function DashboardPage() {
   const { data: session, status } = useSession();
@@ -26,6 +29,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [newSlug, setNewSlug] = useState("");
   const [creating, setCreating] = useState(false);
+  const [upgradeFeature, setUpgradeFeature] = useState(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -82,6 +86,10 @@ export default function DashboardPage() {
       } else {
         const data = await res.json();
         toast.error(data.message || "Failed to create note");
+        if (data.upgradeRequired) {
+          setUpgradeFeature(data.feature || "private_notes");
+          return;
+        }
       }
     } catch {
       toast.error("Network error");
@@ -124,13 +132,20 @@ export default function DashboardPage() {
             Welcome back, @{session.user.username}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/requests"
             className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary bg-surface border border-border-default rounded-lg hover:bg-hover transition-colors duration-fast"
           >
             <Inbox className="w-4 h-4" />
             Requests
+          </Link>
+          <Link
+            href="/dashboard/shared-with-me"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary bg-surface border border-border-default rounded-lg hover:bg-hover transition-colors duration-fast"
+          >
+            <Users className="w-4 h-4" />
+            Shared
           </Link>
           <Link
             href="/dashboard/links"
@@ -140,6 +155,13 @@ export default function DashboardPage() {
             Links
           </Link>
         </div>
+          <Link
+            href="/dashboard/billing"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary bg-surface border border-border-default rounded-lg hover:bg-hover transition-colors duration-fast"
+          >
+            <CreditCard className="w-4 h-4" />
+            Billing
+          </Link>
       </div>
 
       {/* Create New Note */}
@@ -243,6 +265,11 @@ export default function DashboardPage() {
           ))}
         </div>
       )}
+      <UpgradeModal
+        isOpen={Boolean(upgradeFeature)}
+        onClose={() => setUpgradeFeature(null)}
+        feature={upgradeFeature || "private_notes"}
+      />
     </div>
   );
 }

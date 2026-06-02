@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
-import { isTempEmail } from "@/lib/temp-mail";
 import { rateLimit, cleanupRateLimitStore } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/utils/ip";
 import { tooManyRequests, badRequest, serverError } from "@/lib/api/response";
-import { isValidEmail, isValidUsername } from "@/lib/utils/validation";
+import { isValidEmail, isValidUsername, isWhitelistedEmailDomain } from "@/lib/utils/validation";
+import { generateOtp } from "@/lib/utils/otp";
+import { sendOtpEmail } from "@/lib/email";
 
 /**
  * POST /api/auth/register
@@ -18,7 +19,7 @@ export async function POST(request) {
     cleanupRateLimitStore();
 
     const ip = getClientIp(request);
-    const { allowed, remaining, resetAt } = rateLimit(`register:ip:${ip}`, 5, 15 * 60 * 1000);
+    const { allowed, remaining, resetAt } = await rateLimit(`register:ip:${ip}`, 5, 15 * 60 * 1000);
     if (!allowed) {
       return tooManyRequests(`Too many registration attempts. Try again after ${new Date(resetAt).toISOString()}.`);
     }
@@ -39,14 +40,14 @@ export async function POST(request) {
       return badRequest("Invalid email format");
     }
 
-    if (typeof password !== "string" || password.length < 6) {
-      return badRequest("Password must be at least 6 characters");
+    if (typeof password !== "string" || password.length < 8) {
+      return badRequest("Password must be at least 8 characters");
     }
 
-    // Temp mail check
-    const isTemp = await isTempEmail(email);
-    if (isTemp) {
-      return badRequest("Please use a permanent email address");
+    // Domain whitelist check — BEFORE any DB query
+    const domainCheck = isWhitelistedEmailDomain(email);
+    if (!domainCheck.valid) {
+      return badRequest(domainCheck.reason);
     }
 
     await connectDB();
@@ -74,7 +75,7 @@ export async function POST(request) {
     const passwordHash = await bcrypt.hash(password, 10);
 
     // Generate OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = generateOtp();
     const otpHash = await bcrypt.hash(otp, 10);
     const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 min
 
@@ -89,34 +90,8 @@ export async function POST(request) {
       otpExpiresAt,
     });
 
-    // Send OTP via Resend (if configured)
-    if (process.env.RESEND_API_KEY) {
-      try {
-        const { Resend } = await import("resend");
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
-          from: process.env.RESEND_FROM_EMAIL || "noreply@notexo.in",
-          to: email.toLowerCase(),
-          subject: "Notexo — Verify your email",
-          html: `
-            <div style="font-family: Inter, sans-serif; max-width: 400px; margin: 0 auto; padding: 20px;">
-              <h2 style="color: #0d0d0d;">Verify your email</h2>
-              <p style="color: #555;">Your verification code is:</p>
-              <div style="font-size: 32px; font-weight: bold; letter-spacing: 8px; text-align: center; padding: 20px; background: #f4f4f5; border-radius: 8px; margin: 16px 0;">
-                ${otp}
-              </div>
-              <p style="color: #8c8c8c; font-size: 13px;">This code expires in 10 minutes.</p>
-            </div>
-          `,
-        });
-      } catch (emailErr) {
-        console.error("Failed to send OTP email:", emailErr);
-        // Don't fail registration if email fails — log the OTP for dev
-      }
-    } else {
-      // Dev mode — log OTP to console
-      // Dev mode: configure RESEND_API_KEY to receive OTP emails
-    }
+    // Send OTP via Resend
+    await sendOtpEmail(email.toLowerCase(), otp, "registration");
 
     return NextResponse.json({
       success: true,

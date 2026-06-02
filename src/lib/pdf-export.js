@@ -296,9 +296,10 @@ function nodeToHtml(node) {
   switch (node.type) {
     case "paragraph":
       return `<p>${renderContent(node)}</p>`;
-    case "heading":
-      const level = node.attrs?.level || 1;
+    case "heading": {
+      const level = Math.min(6, Math.max(1, parseInt(node.attrs?.level, 10) || 1));
       return `<h${level}>${renderContent(node)}</h${level}>`;
+    }
     case "bulletList":
       return `<ul>${renderContent(node)}</ul>`;
     case "orderedList":
@@ -309,8 +310,11 @@ function nodeToHtml(node) {
       return `<blockquote>${renderContent(node)}</blockquote>`;
     case "codeBlock":
       return `<pre><code>${renderContent(node)}</code></pre>`;
-    case "image":
-      return `<img src="${node.attrs?.src || ""}" alt="${node.attrs?.alt || ""}" />`;
+    case "image": {
+      const src = safeUrl(node.attrs?.src, { image: true });
+      if (!src) return "";
+      return `<img src="${escapeAttr(src)}" alt="${escapeAttr(node.attrs?.alt || "")}" />`;
+    }
     case "horizontalRule":
       return `<hr />`;
     case "table":
@@ -386,18 +390,23 @@ function renderMarks(textNode) {
       case "code":
         text = `<code>${text}</code>`;
         break;
-      case "link":
-        text = `<a href="${mark.attrs?.href || "#"}">${text}</a>`;
+      case "link": {
+        const href = safeUrl(mark.attrs?.href);
+        text = `<a href="${escapeAttr(href || "#")}" rel="noopener noreferrer nofollow">${text}</a>`;
         break;
-      case "highlight":
-        const hlColor = mark.attrs?.color || "#fef08a";
+      }
+      case "highlight": {
+        const hlColor = safeColor(mark.attrs?.color) || "#fef08a";
         text = `<mark style="background-color:${hlColor}">${text}</mark>`;
         break;
-      case "textStyle":
-        if (mark.attrs?.color) {
-          text = `<span style="color:${mark.attrs.color}">${text}</span>`;
+      }
+      case "textStyle": {
+        const color = safeColor(mark.attrs?.color);
+        if (color) {
+          text = `<span style="color:${color}">${text}</span>`;
         }
         break;
+      }
       case "subscript":
         text = `<sub>${text}</sub>`;
         break;
@@ -415,4 +424,63 @@ function escapeHtml(str) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+/** Escape a value destined for an HTML attribute (also neutralises quotes). */
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/**
+ * Returns true for hostnames that must never be fetched server-side
+ * (SSRF guard for Puppeteer image loading): loopback, link-local,
+ * private ranges, cloud metadata, and bare/internal hostnames.
+ */
+function isBlockedHost(host) {
+  const h = (host || "").toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h) return true;
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal")) return true;
+  if (!h.includes(".") && !h.includes(":")) return true; // bare hostnames (e.g. "redis")
+  if (h === "::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80")) return true;
+  if (h === "169.254.169.254") return true; // cloud metadata
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (m) {
+    const [a, b] = [parseInt(m[1], 10), parseInt(m[2], 10)];
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true; // link-local
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+  }
+  return false;
+}
+
+/**
+ * Validate a user-supplied URL before embedding it in generated HTML.
+ * Only absolute http(s) (and mailto for links) are allowed — blocks
+ * javascript:, data:, file: and SSRF targets for images.
+ */
+function safeUrl(url, { image = false } = {}) {
+  if (typeof url !== "string" || !url.trim()) return null;
+  let parsed;
+  try {
+    parsed = new URL(url.trim());
+  } catch {
+    return null;
+  }
+  const proto = parsed.protocol.toLowerCase();
+  const allowed = image ? ["http:", "https:"] : ["http:", "https:", "mailto:"];
+  if (!allowed.includes(proto)) return null;
+  if (image && isBlockedHost(parsed.hostname)) return null;
+  return parsed.href;
+}
+
+/** Allow only well-formed CSS color values; reject anything that could break out of the style attribute. */
+function safeColor(c) {
+  if (typeof c !== "string") return null;
+  const v = c.trim();
+  if (/^#[0-9a-fA-F]{3,8}$/.test(v)) return v;
+  if (/^rgba?\([\d\s.,%]+\)$/.test(v)) return v;
+  if (/^hsla?\([\d\s.,%]+\)$/.test(v)) return v;
+  if (/^[a-zA-Z]{1,24}$/.test(v)) return v; // named colors
+  return null;
 }

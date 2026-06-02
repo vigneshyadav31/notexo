@@ -11,6 +11,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import UpgradeModal from "@/components/payments/UpgradeModal";
 import Tooltip from "@/components/ui/Tooltip";
 import ConfirmAction from "@/components/ui/ConfirmAction";
 
@@ -20,6 +21,7 @@ export default function AnonymousLinkManager({ noteId }) {
   const [creating, setCreating] = useState(false);
   const [newPermission, setNewPermission] = useState("view");
   const [newExpiry, setNewExpiry] = useState("");
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
 
   const fetchLinks = useCallback(async () => {
@@ -60,6 +62,10 @@ export default function AnonymousLinkManager({ noteId }) {
         fetchLinks();
       } else {
         const data = await res.json();
+        if (data.upgradeRequired) {
+          setUpgradeOpen(true);
+          return;
+        }
         toast.error(data.message || "Failed to create link");
       }
     } catch {
@@ -206,6 +212,11 @@ export default function AnonymousLinkManager({ noteId }) {
           Create anonymous link
         </button>
       )}
+      <UpgradeModal
+        isOpen={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        feature="share_links"
+      />
     </div>
   );
 }

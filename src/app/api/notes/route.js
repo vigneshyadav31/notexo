@@ -2,10 +2,13 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import Note from "@/models/note";
+import User from "@/models/User";
 import { rateLimit, cleanupRateLimitStore } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/utils/ip";
 import { isValidSlug, isValidObjectId } from "@/lib/utils/validation";
 import { canWriteContent, resolvePrivateNoteAccess } from "@/lib/permissions";
+import { PLAN_LIMITS } from "@/lib/constants";
+import { hasReachedPrivateNoteLimit } from "@/lib/utils/planGating";
 import {
   ok,
   created,
@@ -16,6 +19,7 @@ import {
   conflict,
   tooManyRequests,
   serverError,
+  upgradeRequired,
 } from "@/lib/api/response";
 
 /**
@@ -55,7 +59,7 @@ export async function POST(request) {
     cleanupRateLimitStore();
 
     const ip = getClientIp(request);
-    const { allowed, remaining, resetAt } = rateLimit(`notes:ip:${ip}`, 60, 60 * 1000);
+    const { allowed, remaining, resetAt } = await rateLimit(`notes:ip:${ip}`, 60, 60 * 1000);
     if (!allowed) {
       return tooManyRequests(`Too many save requests. Try again after ${new Date(resetAt).toISOString()}.`);
     }
@@ -73,6 +77,13 @@ export async function POST(request) {
       const session = await getServerSession(authOptions);
       if (!session) return unauthorized();
 
+      // Plan gate: enforce the free-tier private note limit server-side.
+      // Always read plan fields fresh from the DB — never trust the session.
+      const user = await User.findById(session.user.id)
+        .select("plan planType planExpiresAt")
+        .lean();
+      if (!user) return unauthorized();
+
       const existing = await Note.findOne({
         slug: slug.toLowerCase(),
         namespace: "private",
@@ -80,6 +91,19 @@ export async function POST(request) {
       });
 
       if (existing) return conflict("Note with this slug already exists");
+
+      // Only count toward the limit when creating a genuinely new note.
+      const privateNoteCount = await Note.countDocuments({
+        ownerId: session.user.id,
+        namespace: "private",
+      });
+
+      if (hasReachedPrivateNoteLimit(user, privateNoteCount)) {
+        return upgradeRequired(
+          `Free accounts are limited to ${PLAN_LIMITS.FREE_PRIVATE_NOTES} private notes.`,
+          { feature: "private_notes" }
+        );
+      }
 
       const note = await Note.create({
         slug: slug.toLowerCase(),

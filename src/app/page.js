@@ -24,11 +24,6 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-accent-light/30 via-page to-page" />
         <div className="relative max-w-page mx-auto px-5 lg:px-8 pt-20 pb-16 md:pt-28 md:pb-24">
           <div className="max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-6 text-xs font-medium text-accent bg-accent-light rounded-full border border-accent/10">
-              <Zap className="w-3.5 h-3.5" />
-              URL-first document platform
-            </div>
-
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-text-primary leading-tight mb-5">
               Your Free Online Notepad —{" "}
               <span className="bg-primary-btn text-text-inverted px-3 py-1 rounded-lg inline-block -rotate-1">

@@ -23,7 +23,7 @@ export async function POST(request) {
     cleanupRateLimitStore();
 
     const ip = getClientIp(request);
-    const { allowed, remaining, resetAt } = rateLimit(`unlock:ip:${ip}`, 10, 15 * 60 * 1000);
+    const { allowed, remaining, resetAt } = await rateLimit(`unlock:ip:${ip}`, 10, 15 * 60 * 1000);
     if (!allowed) {
       return tooManyRequests(`Too many password attempts. Try again after ${new Date(resetAt).toISOString()}.`);
     }

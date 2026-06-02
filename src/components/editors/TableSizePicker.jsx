@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
+import useAnchoredPosition from "./useAnchoredPosition";
 
 export default function TableSizePicker({
   editor,
@@ -9,55 +10,15 @@ export default function TableSizePicker({
   onClose,
   triggerRef,
 }) {
-  const pickerRef = useRef(null);
-  const [mounted, setMounted] = useState(false);
-  const [coords, setCoords] = useState({ top: 0, left: 0 });
   const [hovered, setHovered] = useState({ rows: 0, cols: 0 });
+  const { menuRef: pickerRef, portalTarget, style } = useAnchoredPosition({
+    isOpen,
+    triggerRef,
+    onClose,
+    gap: 8,
+  });
 
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen || !triggerRef?.current) return;
-
-    const rect = triggerRef.current.getBoundingClientRect();
-
-    setCoords({
-      top: rect.bottom + 8,
-      left: rect.left,
-    });
-  }, [isOpen, triggerRef]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (e) => {
-      if (
-        pickerRef.current &&
-        !pickerRef.current.contains(e.target) &&
-        triggerRef?.current &&
-        !triggerRef.current.contains(e.target)
-      ) {
-        onClose();
-      }
-    };
-
-    const handleEscape = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen, onClose, triggerRef]);
-
-  if (!isOpen || !mounted) return null;
+  if (!isOpen || !portalTarget) return null;
 
   const insertTable = (rows, cols) => {
     editor
@@ -79,12 +40,11 @@ export default function TableSizePicker({
     <div
       ref={pickerRef}
       className="bg-surface border border-border-default rounded-lg shadow-xl p-3"
-      style={{
-        position: "fixed",
-        top: coords.top,
-        left: coords.left,
-        zIndex: 100,
-      }}
+      /*
+       * Inline style required: popover position uses runtime pixel values from
+       * useAnchoredPosition (viewport-clamped). Documented exception.
+       */
+      style={style}
     >
       <div
         className="grid gap-1"
@@ -127,6 +87,6 @@ export default function TableSizePicker({
           : "Select table size"}
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    portalTarget
   );
 }

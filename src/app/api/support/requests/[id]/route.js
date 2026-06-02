@@ -14,10 +14,9 @@ function isAdmin(session) {
 }
 
 /**
- * PATCH /api/support/requests/[id] — resolve or reject a support request (admin only)
- * Body: { status: "resolved"|"rejected", resolution?, removePassword? }
+ * PATCH /api/support/requests/[id]
+ * Body: { action: "unlock" | "reject", resolution? }
  */
-
 export async function PATCH(request, { params }) {
   try {
     const session = await getServerSession(authOptions);
@@ -28,10 +27,10 @@ export async function PATCH(request, { params }) {
     if (!isValidObjectId(id)) return badRequest("Invalid request ID format");
 
     const body = await request.json();
-    const { status, resolution, removePassword } = body;
+    const { action, resolution } = body;
 
-    if (!["resolved", "rejected"].includes(status)) {
-      return badRequest("status must be resolved or rejected");
+    if (!["unlock", "reject"].includes(action)) {
+      return badRequest("action must be 'unlock' or 'reject'");
     }
 
     await connectDB();
@@ -39,22 +38,62 @@ export async function PATCH(request, { params }) {
     const supportRequest = await SupportRequest.findById(id);
     if (!supportRequest) return notFound("Support request not found");
 
-    supportRequest.status = status;
-    supportRequest.resolution = resolution || null;
-    supportRequest.resolvedAt = new Date();
-    await supportRequest.save();
+    if (action === "unlock") {
+      // Find the note and remove password
+      const note = await Note.findOne({
+        slug: supportRequest.slug,
+        namespace: supportRequest.namespace || "public",
+      });
+      if (!note) return notFound("Note no longer exists");
 
-    // If resolved and admin chose to remove password, clear it
-    if (status === "resolved" && removePassword) {
-      await Note.findOneAndUpdate(
-        { slug: supportRequest.slug, namespace: supportRequest.namespace },
-        { $unset: { passwordHash: "" } }
-      );
+      // Permanently remove the password — note becomes open
+      note.passwordHash = null;
+      await note.save();
+
+      // Update the support request
+      supportRequest.status = "resolved";
+      supportRequest.resolvedAt = new Date();
+      supportRequest.resolution = resolution || "Password removed by admin";
+      await supportRequest.save();
+
+      return ok({ message: "Note unlocked — password removed" });
     }
 
-    return ok({ message: `Request ${status}` });
+    if (action === "reject") {
+      supportRequest.status = "rejected";
+      supportRequest.resolvedAt = new Date();
+      supportRequest.resolution = resolution || "Request rejected";
+      await supportRequest.save();
+
+      return ok({ message: "Request rejected" });
+    }
   } catch (err) {
     console.error("PATCH /api/support/requests/[id] error:", err);
+    return serverError();
+  }
+}
+
+/**
+ * DELETE /api/support/requests/[id]
+ * Admin-only: hard-delete a support request.
+ */
+export async function DELETE(request, { params }) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return unauthorized();
+    if (!isAdmin(session)) return forbidden("Admin access required");
+
+    const { id } = await params;
+    if (!isValidObjectId(id)) return badRequest("Invalid request ID format");
+
+    await connectDB();
+
+    const result = await SupportRequest.findByIdAndDelete(id);
+    if (!result) return notFound("Support request not found");
+
+    return ok({ success: true });
+  } catch (err) {
+    console.error("DELETE /api/support/requests/[id] error:", err);
     return serverError();
   }
 }

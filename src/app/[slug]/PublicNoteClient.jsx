@@ -17,6 +17,7 @@ import toast from "react-hot-toast";
 import Tooltip from "@/components/ui/Tooltip";
 import Modal from "@/components/ui/Modal";
 import SupportRequestModal from "@/components/ui/SupportRequestModal";
+import UsageWidget from "@/components/usage/UsageWidget";
 
 const UnifiedEditor = dynamic(
   () => import("@/components/editors/UnifiedEditor"),
@@ -170,6 +171,9 @@ export default function PublicNoteClient({ initialData }) {
 
   return (
     <div className="max-w-content mx-auto px-4 py-6 md:px-6 md:py-8">
+      {/* Resource usage — transparency panel at the top */}
+      <UsageWidget />
+
       {/* Expired note banner — one-time per session */}
       {bannerVisible && (
         <div className="mb-4 p-3 bg-warning-light border border-warning/20 rounded-lg flex items-center justify-between">

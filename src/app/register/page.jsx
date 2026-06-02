@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Mail, Lock, User, UserPlus, Loader2 } from "lucide-react";
@@ -11,7 +12,25 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const { status: authStatus } = useSession();
   const router = useRouter();
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (authStatus === "authenticated") {
+      router.replace("/dashboard");
+    }
+  }, [authStatus, router]);
+
+  if (authStatus === "loading") {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-text-tertiary" />
+      </div>
+    );
+  }
+
+  if (authStatus === "authenticated") return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,8 +50,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 6) {
-      toast.error("Password must be at least 6 characters");
+    if (password.length < 8) {
+      toast.error("Password must be at least 8 characters");
       return;
     }
 
@@ -126,10 +145,10 @@ export default function RegisterPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min 6 characters"
+                  placeholder="Min 8 characters"
                   className="w-full pl-9 pr-3 py-2.5 text-sm bg-subtle border border-border-default rounded-lg outline-none focus:border-accent focus:ring-2 focus:ring-focus-ring text-text-primary placeholder:text-text-tertiary"
                   required
-                  minLength={6}
+                  minLength={8}
                 />
               </div>
             </div>

@@ -3,11 +3,14 @@ import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import ShareLink from "@/models/ShareLink";
 import Note from "@/models/note";
+import User from "@/models/User";
 import { generateShareToken } from "@/lib/share-token";
 import { rateLimit, cleanupRateLimitStore } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/utils/ip";
 import { isValidObjectId, isValidPermission } from "@/lib/utils/validation";
 import { sanitizeShareLink } from "@/lib/utils/sanitize";
+import { PLAN_LIMITS } from "@/lib/constants";
+import { hasReachedShareLinkLimit } from "@/lib/utils/planGating";
 import {
   ok,
   created,
@@ -18,6 +21,7 @@ import {
   gone,
   tooManyRequests,
   serverError,
+  upgradeRequired,
 } from "@/lib/api/response";
 
 /**
@@ -93,7 +97,7 @@ export async function POST(request) {
     if (!session) return unauthorized();
 
     // Rate limit by userId for authenticated users
-    const { allowed, remaining, resetAt } = rateLimit(`share:user:${session.user.id}`, 30, 60 * 60 * 1000);
+    const { allowed, remaining, resetAt } = await rateLimit(`share:user:${session.user.id}`, 30, 60 * 60 * 1000);
     if (!allowed) {
       return tooManyRequests(`Too many share link requests. Try again after ${new Date(resetAt).toISOString()}.`);
     }
@@ -112,11 +116,33 @@ export async function POST(request) {
       }
     }
 
+
     await connectDB();
 
     const note = await Note.findById(noteId);
     if (!note || note.ownerId?.toString() !== session.user.id) return forbidden();
 
+
+    const user = await User.findById(session.user.id)
+      .select("plan planType planExpiresAt")
+      .lean();
+    const activeLinkCount = await ShareLink.countDocuments({
+      noteId: note._id,
+      isRevoked: false,
+      $or: [
+        { expiresAt: null },
+        { expiresAt: { $gt: new Date() } },
+      ],
+    });
+
+    if (hasReachedShareLinkLimit(user, activeLinkCount)) {
+      return upgradeRequired(
+        `Free accounts are limited to ${PLAN_LIMITS.FREE_SHARE_LINKS_PER_NOTE} active share links per note.`,
+        {
+          feature: "share_links",
+        }
+      );
+    }
     const token = generateShareToken();
     const shareLink = await ShareLink.create({
       token,

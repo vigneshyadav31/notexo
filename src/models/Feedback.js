@@ -4,7 +4,7 @@ const FeedbackSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ["bug", "feature", "general"],
+      enum: ["bug", "feature", "general", "domain_whitelist"],
       required: true,
     },
     message: {
@@ -25,6 +25,12 @@ const FeedbackSchema = new mongoose.Schema(
     page: {
       type: String,
       default: null,
+    },
+    domain: {
+      type: String,
+      default: null,
+      lowercase: true,
+      trim: true,
     },
   },
   {

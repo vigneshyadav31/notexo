@@ -32,5 +32,12 @@ export const gone = (message = "Gone") =>
 export const serverError = (message = "Internal server error") =>
   NextResponse.json({ success: false, message }, { status: 500 });
 
+
+export const upgradeRequired = (message = "Upgrade required", data = {}) =>
+  NextResponse.json(
+    { success: false, message, upgradeRequired: true, upgradeUrl: "/pricing", ...data },
+    { status: 403 }
+  );
+
 export const tooManyRequests = (message = "Too many requests") =>
   NextResponse.json({ success: false, message }, { status: 429 });

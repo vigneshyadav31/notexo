@@ -108,6 +108,10 @@ export async function resolvePrivateNoteAccess(note, session, shareToken) {
   );
   if (entry) {
     if (entry.expiresAt && entry.expiresAt < new Date()) {
+      // Fire-and-forget cleanup — do not await, do not block the request
+      import("@/lib/services/accessService")
+        .then(({ cleanExpiredAccess }) => cleanExpiredAccess(note._id))
+        .catch(console.error);
       return { allowed: false, permission: "none", reason: "Your access to this note has expired", status: 403 };
     }
     return { allowed: true, permission: entry.permission };
@@ -191,6 +195,10 @@ export async function resolveNoteAccess({
     );
     if (entry) {
       if (entry.expiresAt && new Date(entry.expiresAt) < new Date()) {
+        // Fire-and-forget cleanup
+        import("@/lib/services/accessService")
+          .then(({ revokeAccess }) => revokeAccess(note._id, userId))
+          .catch(console.error);
         return { error: "DENIED", status: 403 };
       }
       return {

@@ -92,7 +92,7 @@ export default function PrivateNoteClient({ initialData }) {
       {showSettings && isOwner && (
         <div className="mb-5 p-5 bg-surface rounded-xl border border-border-default shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-text-primary">Settings</h3>
+            <h2 className="text-sm font-semibold text-text-primary">Settings</h2>
             <button
               onClick={() => setShowSettings(false)}
               className="p-1 rounded-md hover:bg-hover transition-colors duration-fast text-text-tertiary"

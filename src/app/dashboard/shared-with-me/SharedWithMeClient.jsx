@@ -84,9 +84,9 @@ export default function SharedWithMeClient() {
               className="bg-surface rounded-xl border border-border-default hover:border-accent/20 hover:shadow-md transition-all duration-normal p-5"
             >
               <div className="flex items-start justify-between mb-3">
-                <h3 className="text-sm font-semibold text-text-primary truncate">
+                <h2 className="text-sm font-semibold text-text-primary truncate">
                   {note.slug}
-                </h3>
+                </h2>
                 <span
                   className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                     note.permission === "edit"

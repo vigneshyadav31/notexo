@@ -27,9 +27,9 @@ export default function Footer() {
 
           {/* Product */}
           <div>
-            <h4 className="text-sm font-semibold text-text-primary mb-3">
+            <h2 className="text-sm font-semibold text-text-primary mb-3">
               Product
-            </h4>
+            </h2>
             <div className="flex flex-col gap-2">
               <FooterLink href="/">Home</FooterLink>
               <FooterLink href="/about">About</FooterLink>
@@ -40,9 +40,9 @@ export default function Footer() {
 
           {/* Legal & Trust */}
           <div>
-            <h4 className="text-sm font-semibold text-text-primary mb-3">
+            <h2 className="text-sm font-semibold text-text-primary mb-3">
               Legal &amp; Trust
-            </h4>
+            </h2>
             <div className="flex flex-col gap-2">
               <FooterLink href="/privacy">Privacy Policy</FooterLink>
               <FooterLink href="/terms">Terms of Service</FooterLink>
@@ -52,9 +52,9 @@ export default function Footer() {
 
           {/* Help */}
           <div>
-            <h4 className="text-sm font-semibold text-text-primary mb-3">
+            <h2 className="text-sm font-semibold text-text-primary mb-3">
               Help
-            </h4>
+            </h2>
             <div className="flex flex-col gap-2">
               <FooterLink href="/support">Support</FooterLink>
               <FooterLink href="/feedback">Feedback</FooterLink>
@@ -63,9 +63,9 @@ export default function Footer() {
 
           {/* Developer */}
           <div>
-            <h4 className="text-sm font-semibold text-text-primary mb-3">
+            <h2 className="text-sm font-semibold text-text-primary mb-3">
               Developer
-            </h4>
+            </h2>
             <div className="flex flex-col gap-2">
               <a
                 href={GITHUB_PROFILE_URL}

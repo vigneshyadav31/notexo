@@ -99,9 +99,9 @@ export default function Modal({ isOpen, onClose, title, children }) {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border-default">
-          <h3 id={titleId} className="text-sm font-semibold text-text-primary">
+          <h2 id={titleId} className="text-sm font-semibold text-text-primary">
             {title}
-          </h3>
+          </h2>
           <button
             onClick={onClose}
             aria-label="Close dialog"

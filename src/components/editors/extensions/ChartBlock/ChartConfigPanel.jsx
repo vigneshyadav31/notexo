@@ -84,9 +84,9 @@ export default function ChartConfigPanel({ config, onSave, onClose }) {
       <div className="relative w-full max-w-lg bg-surface rounded-xl border border-border-default shadow-xl max-h-[80vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-border-default bg-surface">
-          <h3 className="text-base font-semibold text-text-primary">
+          <h2 className="text-base font-semibold text-text-primary">
             Configure Chart
-          </h3>
+          </h2>
           <button
             onClick={onClose}
             className="p-1.5 rounded-md hover:bg-hover transition-colors duration-fast text-text-tertiary"

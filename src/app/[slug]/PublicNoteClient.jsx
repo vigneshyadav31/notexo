@@ -479,9 +479,9 @@ function NoteSettingsPanel({
     <>
       <div className="mb-5 p-5 bg-surface rounded-xl border border-border-default shadow-sm">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-text-primary">
+        <h2 className="text-sm font-semibold text-text-primary">
           Note Settings
-        </h3>
+        </h2>
         <button
           onClick={onClose}
           className="p-1 rounded-md hover:bg-hover transition-colors duration-fast text-text-tertiary"

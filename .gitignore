@@ -2,6 +2,9 @@
 
 .env.example
 /legacy
+
+# local-only admin dashboard — never commit or deploy
+/admin-local
 # dependencies
 /node_modules
 /.pnp

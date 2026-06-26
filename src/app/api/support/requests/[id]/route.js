@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import SupportRequest from "@/models/SupportRequest";
 import Note from "@/models/note";
 import { isValidObjectId } from "@/lib/utils/validation";
+import { sendSupportResolutionEmail } from "@/lib/email";
 import { ok, badRequest, unauthorized, forbidden, notFound, serverError } from "@/lib/api/response";
 
 function isAdmin(session) {
@@ -56,6 +57,13 @@ export async function PATCH(request, { params }) {
       supportRequest.resolution = resolution || "Password removed by admin";
       await supportRequest.save();
 
+      // Notify the claimant their note was unlocked (fire-and-forget).
+      sendSupportResolutionEmail(supportRequest.claimantEmail, {
+        slug: supportRequest.slug,
+        outcome: "unlocked",
+        resolution,
+      }).catch(console.error);
+
       return ok({ message: "Note unlocked — password removed" });
     }
 
@@ -64,6 +72,13 @@ export async function PATCH(request, { params }) {
       supportRequest.resolvedAt = new Date();
       supportRequest.resolution = resolution || "Request rejected";
       await supportRequest.save();
+
+      // Notify the claimant their request was declined (fire-and-forget).
+      sendSupportResolutionEmail(supportRequest.claimantEmail, {
+        slug: supportRequest.slug,
+        outcome: "rejected",
+        resolution,
+      }).catch(console.error);
 
       return ok({ message: "Request rejected" });
     }

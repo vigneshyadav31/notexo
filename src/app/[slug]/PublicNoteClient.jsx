@@ -18,6 +18,7 @@ import Tooltip from "@/components/ui/Tooltip";
 import Modal from "@/components/ui/Modal";
 import SupportRequestModal from "@/components/ui/SupportRequestModal";
 import UsageWidget from "@/components/usage/UsageWidget";
+import { TopBannerAd, RectangleAd, SkyscraperAd } from "@/components/ads/AdSlots";
 
 const UnifiedEditor = dynamic(
   () => import("@/components/editors/UnifiedEditor"),
@@ -171,6 +172,12 @@ export default function PublicNoteClient({ initialData }) {
 
   return (
     <div className="max-w-content mx-auto px-4 py-6 md:px-6 md:py-8">
+      {/* Sponsored skyscraper — wide screens only, fixed to the right gutter */}
+      <SkyscraperAd />
+
+      {/* Sponsored top banner — responsive (leaderboard / mobile) */}
+      <TopBannerAd />
+
       {/* Resource usage — transparency panel at the top */}
       <UsageWidget />
 
@@ -291,6 +298,9 @@ export default function PublicNoteClient({ initialData }) {
         onSaveStatus={setSaveStatus}
         onNoteIdChange={setNoteId}
       />
+
+      {/* Sponsored rectangle — below the note */}
+      <RectangleAd />
     </div>
   );
 }

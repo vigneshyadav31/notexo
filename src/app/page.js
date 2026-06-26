@@ -14,7 +14,6 @@ import {
   Github,
 } from "lucide-react";
 import HeroInput from "@/components/home/HeroInput";
-import AdUnit from "@/components/ui/AdUnit";
 
 export default function HomePage() {
   return (
@@ -43,12 +42,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Ad slot between hero and how-it-works */}
-      <AdUnit
-        slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME}
-        className="max-w-page mx-auto px-5 lg:px-8 mb-8"
-      />
 
       {/* How Notexo Works */}
       <section className="max-w-page mx-auto px-5 lg:px-8 pb-20">

@@ -6,6 +6,14 @@
 export const AUTOSAVE_DELAY_MS = 5000;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Canonical public site URL for anything sent to real users (emails, etc.).
+// Deliberately does NOT read NEXT_PUBLIC_APP_URL, which is localhost in dev —
+// email links must always point at the live domain. Override only via
+// NEXT_PUBLIC_SITE_URL if you ever move domains.
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://notexo.in"
+).replace(/\/$/, "");
+
 // Rate limits
 export const SUPPORT_REQUEST_RATE_LIMIT = 3;
 export const FEEDBACK_RATE_LIMIT = 5;

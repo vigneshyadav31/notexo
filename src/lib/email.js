@@ -3,6 +3,8 @@
  * Uses Resend SDK — requires RESEND_API_KEY env var.
  */
 
+import { SITE_URL } from "@/lib/constants";
+
 /**
  * Send a 6-digit OTP email.
  * @param {string} email - Recipient email
@@ -60,8 +62,7 @@ export async function sendOtpEmail(email, otp, purpose = "registration") {
 export async function sendSupportResolutionEmail(email, { slug, outcome, resolution }) {
   if (!process.env.RESEND_API_KEY || !email) return;
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://notexo.in";
-  const noteUrl = `${appUrl.replace(/\/$/, "")}/${slug}`;
+  const noteUrl = `${SITE_URL}/${slug}`;
   const unlocked = outcome === "unlocked";
 
   const subject = unlocked

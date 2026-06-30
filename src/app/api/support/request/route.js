@@ -15,6 +15,7 @@ import {
   EMAIL_REGEX,
   MIN_OWNERSHIP_PROOF_LENGTH,
   SUPPORT_REQUEST_RATE_LIMIT,
+  SITE_URL,
 } from "@/lib/constants";
 
 /**
@@ -86,7 +87,7 @@ export async function POST(request) {
             <p><strong>Claimant Email:</strong> ${claimantEmail}</p>
             <p><strong>Ownership Proof:</strong></p>
             <blockquote>${ownershipProof.replace(/\n/g, "<br>")}</blockquote>
-            <p>Review at: ${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/admin/support</p>
+            <p>Review at: ${SITE_URL}/admin/support</p>
           `,
         });
       } catch (emailErr) {

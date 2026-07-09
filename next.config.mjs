@@ -14,19 +14,19 @@ process.env.NEXTAUTH_URL ||= process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
   : APP_URL;
 
-// Content-Security-Policy. Permissive enough for the Adsterra ad units, the
-// Razorpay checkout SDK and Google Fonts/OAuth, while still blocking
+// Content-Security-Policy. Permissive enough for the Razorpay checkout SDK
+// and Google Fonts/OAuth, while still blocking
 // clickjacking, plugin/object injection and base-tag hijacking.
 // 'unsafe-inline'/'unsafe-eval' are required by Next.js' inline bootstrap and
 // the third-party ad/payment scripts.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.google.com https://*.gstatic.com https://checkout.razorpay.com https://*.highperformanceformat.com https://*.effectivecpmnetwork.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.google.com https://*.gstatic.com https://checkout.razorpay.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https:",
-  "frame-src 'self' https://*.google.com https://api.razorpay.com https://*.razorpay.com https://*.highperformanceformat.com https://*.effectivecpmnetwork.com",
+  "frame-src 'self' https://*.google.com https://api.razorpay.com https://*.razorpay.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

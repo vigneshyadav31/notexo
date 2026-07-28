@@ -3,7 +3,7 @@
  * Import from here — never use magic strings or numbers inline.
  */
 
-export const AUTOSAVE_DELAY_MS = 5000;
+export const AUTOSAVE_DELAY_MS = 1000;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Canonical public site URL for anything sent to real users (emails, etc.).

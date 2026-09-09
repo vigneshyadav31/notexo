@@ -175,7 +175,7 @@ export default function PublicNoteClient({ initialData }) {
 
 
       {/* Resource usage — transparency panel at the top */}
-      <UsageWidget />
+      {/* <UsageWidget /> */}
 
       {/* Expired note banner — one-time per session */}
       {bannerVisible && (
